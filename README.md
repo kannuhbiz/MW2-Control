@@ -1,10 +1,12 @@
-# MW2 Control
+# MW2 Control · FPS unlocker and FOV changer for Modern Warfare 2 (2009)
 
-**Personal display profiles and a settings editor for Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam.**
+**Free, open-source Windows companion for Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam.**
 
 [Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/latest) · [Feature guide](docs/FEATURES.md) · [Release notes](CHANGELOG.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
-Choose a frame limit, adjust the field of view, switch the scoreboard between bars and milliseconds, or keep a separate profile for recording. The settings editor also works with live features switched off.
+Set an FPS cap, change your field of view, play in a borderless window, or show numeric ping on the scoreboard. The optional performance overlay tracks frame times and ping. You can edit key bindings, audio, mouse and graphics settings with the game closed.
+
+Already have the game? Check the [MW2 US Dedi live server list](https://mw2.gtafpv.com/#list) for US Team Deathmatch, rotating team modes and Free-for-All.
 
 ![MW2 Control performance tab with a 240 FPS cap, 80 degree FOV and numeric ping selected](docs/performance.png)
 
@@ -12,7 +14,7 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 
 ## Quick start
 
-1. Download `MW2-Control-v1.3.1-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
+1. Open [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest) and download the ZIP ending in `-win-x64.zip`. Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
 2. Extract the ZIP to a folder you intend to keep. Run **MW2Control.exe** as your normal Windows user. The standalone build includes the Windows .NET runtime.
 3. Open **Settings**. MW2 Control searches Steam libraries. If it cannot find your copy, use **Browse** to select `iw4mp.exe`. Run Multiplayer once through Steam to create the game's settings file.
 4. Choose **Game settings** to edit saved options with MW2 closed, or choose **Performance** to prepare a display profile. Use **Save profile** to store your changes locally.
@@ -59,6 +61,20 @@ Close MW2 and choose **Game settings → Display mode → Borderless → Preview
 Close MW2. Open **Game settings**, adjust values, then select **Preview & save**. Review the exact changes before confirming. If you choose a key already assigned to another recognized action, the two actions swap. **Undo last save** is available while the file still matches what the editor wrote.
 
 ![Game settings showing the native Borderless display option](docs/game-settings.png)
+
+## Frequently asked questions
+
+### Does MW2 Control work with the original Steam version?
+
+Yes, for **Modern Warfare 2 (2009) Multiplayer**, Steam app 10190, on the specific x64 build below. You need an installed copy of the game. This utility does not include the game or replace Steam.
+
+### Can I use a 240 Hz monitor or set a 333 FPS cap?
+
+Choose **Clear 240** or **333 FPS** on Performance, or use **Match Hz** to copy the refresh rate stored in MW2. Actual FPS depends on your hardware and the current scene. The FOV control ranges from 65° to 130°.
+
+### Do I need to enable live changes?
+
+No. You can preview and save game settings while Multiplayer is closed. Live options such as changing the FPS cap and field of view are separate and require explicit opt-in.
 
 ## Compatibility
 
