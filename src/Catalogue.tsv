@@ -1,0 +1,1777 @@
+actionslot1	other	
+actionslot2	other	
+actionslot3	other	
+actionslot4	other	
+actionSlotsHide	bool	0
+active	other	
+aim_target_sentient_radius	float	10
+all	other	
+allies	other	
+altmode	other	
+ammo_counter_beltbullet_mp	other	7
+ammo_counter_bullet_mp	other	7
+ammo_counter_riflebullet_mp	other	7
+ammo_counter_rocket_mp	other	7
+ammo_counter_shotgunshell_mp	other	7
+ammoCounterHide	bool	0
+angles	other	
+authPort	int	20800
+authServerName	other	
+auto_ai	other	
+auto_change	other	
+auto_nonai	other	
+axis	other	
+back	other	
+back_left	other	
+back_low	other	
+back_mid	other	
+back_right	other	
+back_up	other	
+bad_guys	other	
+bad_path	other	
+band_12players	int	384000
+band_18players	int	580000
+band_2players	int	64000
+band_4players	int	128000
+band_8players	int	256000
+bandwidthtest_announceinterval	int	200
+bandwidthtest_duration	int	500
+bandwidthtest_enable	bool	1
+bandwidthtest_fudge	float	1
+bandwidthtest_ingame_enable	bool	1
+bandwidthtest_ingame_fudge	float	1
+bandwidthtest_maxpacketsize	int	1000
+bandwidthtest_quota	float	0.5
+bandwidthtest_rounds	int	10
+bandwidthtest_scalar	float	2
+bandwidthtest_timeout	int	1500
+begin	other	
+begin_firing	other	
+begin_firing_left	other	
+bg_aimSpreadMoveSpeedThreshold	float	11
+bg_bulletExplDmgFactor	float	1
+bg_bulletExplRadius	float	250
+bg_foliagesnd_fastinterval	int	500
+bg_foliagesnd_maxspeed	float	180
+bg_foliagesnd_minspeed	float	40
+bg_foliagesnd_resetinterval	int	500
+bg_foliagesnd_slowinterval	int	1500
+bg_forceDualWield	bool	0
+bg_forceExplosiveBullets	bool	0
+bg_ladder_yawcap	float	100
+bg_legYawTolerance	float	20
+bg_maxGrenadeIndicatorSpeed	float	100
+bg_prone_yawcap	float	85
+bg_shieldHitEncodeHeightVM	other	
+bg_shieldHitEncodeHeightWorld	other	
+bg_shieldHitEncodeWidthVM	other	
+bg_shieldHitEncodeWidthWorld	other	
+bg_shock_lookControl	bool	1
+bg_shock_lookControl_fadeTime	float	
+bg_shock_lookControl_maxpitchspeed	float	90
+bg_shock_lookControl_maxyawspeed	float	90
+bg_shock_lookControl_mousesensitivityscale	float	
+bg_shock_movement	bool	1
+bg_shock_screenBlurBlendFadeTime	float	1
+bg_shock_screenBlurBlendTime	float	0.4
+bg_shock_screenFlashShotFadeTime	float	1
+bg_shock_screenFlashWhiteFadeTime	float	1
+bg_shock_screenType	enum	
+bg_shock_sound	bool	1
+bg_shock_soundDryLevel	float	1
+bg_shock_soundEnd	other	
+bg_shock_soundEndAbort	other	
+bg_shock_soundFadeInTime	float	0.25
+bg_shock_soundFadeOutTime	float	2.5
+bg_shock_soundLoop	other	
+bg_shock_soundLoopEndDelay	float	-3
+bg_shock_soundLoopFadeTime	float	1.5
+bg_shock_soundLoopSilent	other	
+bg_shock_soundModEndDelay	float	2
+bg_shock_soundRoomType	enum	
+bg_shock_soundWetLevel	float	0.5
+bg_shock_viewKickFadeTime	float	3
+bg_shock_viewKickPeriod	float	0.75
+bg_shock_viewKickRadius	float	0.05
+bg_swingSpeed	float	0.2
+bg_viewBobAmplitudeBase	float	0.16
+bg_viewBobAmplitudeDucked	other	
+bg_viewBobAmplitudeDuckedAds	other	
+bg_viewBobAmplitudeProne	other	
+bg_viewBobAmplitudeRoll	float	1.5
+bg_viewBobAmplitudeSprinting	other	
+bg_viewBobAmplitudeStanding	other	
+bg_viewBobAmplitudeStandingAds	other	
+bg_viewBobLag	float	0.25
+bg_viewBobMax	float	8
+bg_viewKickMax	float	90
+bg_viewKickMin	float	5
+bg_viewKickRandom	float	0.4
+bg_weaponBobAmplitudeBase	float	0.16
+bg_weaponBobAmplitudeDucked	other	
+bg_weaponBobAmplitudeProne	other	
+bg_weaponBobAmplitudeRoll	float	1.5
+bg_weaponBobAmplitudeSprinting	other	
+bg_weaponBobAmplitudeStanding	other	
+bg_weaponBobLag	float	0.25
+bg_weaponBobMax	float	8
+bullet_penetration_enabled	bool	1
+bullet_penetrationMinFxDist	float	30
+bullet_ricochetBaseChance	float	
+call_vote	other	
+camera_thirdPersonAdsTransScale	float	2
+camera_thirdPersonCrosshairOffset	float	0.35
+camera_thirdPersonFovScale	float	0.9
+camera_thirdPersonOffset	other	
+camera_thirdPersonOffsetAds	other	
+camera_thirdPersonOffsetTurretAds	other	
+cameraShakeRemoteHelo_Angles	other	
+cameraShakeRemoteHelo_Freqs	other	
+cameraShakeRemoteHelo_SpeedRange	other	
+cameraShakeRemoteMissile_Angles	other	
+cameraShakeRemoteMissile_Freqs	other	
+cameraShakeRemoteMissile_SpeedRange	other	
+cancel_location	other	
+cg_airstrikeKillCamCloseXYDist	float	24
+cg_airstrikeKillCamCloseZDist	float	24
+cg_airstrikeKillCamFarBlur	float	2
+cg_airstrikeKillCamFarBlurDist	float	300
+cg_airstrikeKillCamFarBlurStart	float	100
+cg_airstrikeKillCamFov	float	50
+cg_airstrikeKillCamNearBlur	float	4
+cg_airstrikeKillCamNearBlurEnd	float	100
+cg_airstrikeKillCamNearBlurStart	float	0
+cg_blood	bool	
+cg_brass	bool	
+cg_centertime	float	5
+cg_chatHeight	int	4
+cg_chatTime	int	12000
+cg_connectionIconSize	float	0
+cg_constantSizeHeadIcons	bool	0
+cg_crosshairAlpha	float	1
+cg_crosshairAlphaMin	float	0.5
+cg_crosshairDynamic	bool	0
+cg_crosshairEnemyColor	bool	1
+cg_crosshairVerticalOffset	float	0
+cg_cullBulletAngle	float	50
+cg_cullBullets	bool	1
+cg_cursorHints	int	4
+cg_deadChatWithDead	bool	0
+cg_deadChatWithTeam	bool	0
+cg_deadHearAllLiving	bool	0
+cg_deadHearTeamLiving	bool	0
+cg_descriptiveText	bool	
+cg_draw2D	bool	1
+cg_drawBreathHint	bool	
+cg_drawCrosshair	bool	1
+cg_drawCrosshairNames	bool	1
+cg_drawCrosshairNamesPosX	int	300
+cg_drawCrosshairNamesPosY	int	180
+cg_drawDamageDirection	bool	1
+cg_drawDamageFlash	bool	0
+cg_drawFPS	enum	
+cg_drawFPSLabels	bool	
+cg_drawFriendlyNames	bool	1
+cg_drawGun	bool	1
+cg_drawHealth	bool	0
+cg_drawMantleHint	bool	
+cg_drawMaterial	enum	
+cg_drawpaused	bool	1
+cg_drawScriptUsage	bool	0
+cg_drawShellshock	bool	1
+cg_drawSnapshot	bool	0
+cg_drawSplatter	bool	0
+cg_drawSplatterTest	int	0
+cg_drawStatsSource	bool	0
+cg_drawTalk	enum	
+cg_drawTurretCrosshair	bool	
+cg_drawViewpos	bool	0
+cg_errordecay	float	100
+cg_everyoneHearsEveryone	bool	0
+cg_explosiveKillCamBackDist	float	35
+cg_explosiveKillCamGroundBackDist	float	30
+cg_explosiveKillCamGroundUpDist	float	15
+cg_explosiveKillCamStopDecelDist	float	100
+cg_explosiveKillCamStopDist	float	350
+cg_explosiveKillCamUpDist	float	5
+cg_explosiveKillCamWallOutDist	float	10
+cg_explosiveKillCamWallSideDist	float	30
+cg_flashbangNameFadeIn	int	1000
+cg_flashbangNameFadeOut	int	50
+cg_footsteps	bool	1
+cg_fov	float	65
+cg_fovMin	float	1
+cg_fovScale	float	1
+cg_friendlyNameFadeIn	int	0
+cg_friendlyNameFadeOut	int	1500
+cg_gameBoldMessageWidth	int	390
+cg_gameMessageWidth	int	455
+cg_gun_x	float	0
+cg_gun_y	float	0
+cg_gun_z	float	0
+cg_headIconMinScreenRadius	float	0.02
+cg_heliKillCamFarBlurDist	float	300
+cg_heliKillCamFarBlurStart	float	100
+cg_heliKillCamNearBlur	float	4
+cg_heliKillCamNearBlurEnd	float	100
+cg_heliKillCamNearBlurStart	float	0
+cg_hintFadeTime	int	100
+cg_hudChatIntermissionPosition	other	
+cg_hudChatPosition	other	
+cg_hudDamageIconHeight	float	64
+cg_hudDamageIconInScope	bool	0
+cg_hudDamageIconOffset	float	128
+cg_hudDamageIconTime	int	6000
+cg_hudDamageIconWidth	float	128
+cg_hudGrenadeIconEnabledFlash	bool	0
+cg_hudGrenadeIconHeight	float	25
+cg_hudGrenadeIconInScope	bool	0
+cg_hudGrenadeIconMaxHeight	float	104
+cg_hudGrenadeIconMaxRangeFlash	float	500
+cg_hudGrenadeIconMaxRangeFrag	float	250
+cg_hudGrenadeIconOffset	float	50
+cg_hudGrenadeIconWidth	float	25
+cg_hudGrenadePointerHeight	float	12
+cg_hudGrenadePointerPivot	other	
+cg_hudGrenadePointerPulseFreq	float	1.7
+cg_hudGrenadePointerPulseMax	float	1.85
+cg_hudGrenadePointerPulseMin	float	0.3
+cg_hudGrenadePointerWidth	float	25
+cg_hudMapBorderWidth	float	2
+cg_hudMapFriendlyHeight	float	15
+cg_hudMapFriendlyWidth	float	15
+cg_hudMapPlayerHeight	float	20
+cg_hudMapPlayerWidth	float	20
+cg_hudProneY	float	-160
+cg_hudSayPosition	other	
+cg_hudStanceFlash	other	
+cg_hudStanceHintPrints	bool	0
+cg_hudVotePosition	other	
+cg_invalidCmdHintBlinkInterval	int	600
+cg_invalidCmdHintDuration	int	1800
+cg_javelinKillCamCloseZDist	float	128
+cg_javelinKillCamDownDist	float	150
+cg_javelinKillCamFov	float	60
+cg_javelinKillCamLookLerpDist	float	3000
+cg_javelinKillCamPassDist	float	50
+cg_javelinKillCamPassTime	float	5
+cg_javelinKillCamUpDist	float	200
+cg_killCamDefaultLerpTime	int	300
+cg_killCamTurretLerpTime	int	900
+cg_levelReverbDryLevel	float	0.9
+cg_levelReverbEnabled	bool	1
+cg_levelReverbRoomType	enum	
+cg_levelReverbWetLevel	float	0.15
+cg_mapLocationSelectionCursorSpeed	float	0.6
+cg_marks_ents_player_only	bool	0
+cg_minCullBulletDist	float	128
+cg_nopredict	bool	0
+cg_overheadIconSize	float	1.1
+cg_overheadNamesFarDist	float	512
+cg_overheadNamesFarScale	float	0.7
+cg_overheadNamesFont	int	2
+cg_overheadNamesGlow	other	
+cg_overheadNamesMaxDist	float	10000
+cg_overheadNamesNearDist	float	64
+cg_overheadNamesSize	float	0.65
+cg_overheadRankSize	float	0.5
+cg_overheadTitlesFont	int	2
+cg_overheadTitleSize	float	0.5
+cg_predictItems	bool	1
+cg_predictItemsDuration	float	5
+cg_remoteMissileKillCamBackDist	float	300
+cg_remoteMissileKillCamUpDist	float	60
+cg_rocketKillCamBackDist	float	70
+cg_rocketKillCamUpDist	float	10
+cg_scoreboardBannerHeight	int	35
+cg_scoreboardFont	int	0
+cg_scoreboardHeaderFontScale	float	0.35
+cg_scoreboardHeight	float	435
+cg_scoreboardItemHeight	int	18
+cg_scoreboardMyColor	other	
+cg_scoreboardPingGraph	bool	1
+cg_scoreboardPingHeight	float	0.7
+cg_scoreboardPingText	bool	0
+cg_scoreboardPingWidth	float	0.036
+cg_scoreboardRankFontScale	float	0.25
+cg_scoreboardScrollStep	int	3
+cg_scoreboardTextOffset	float	0.5
+cg_scoreboardWidth	float	500
+cg_ScoresPing_BgColor	other	
+cg_ScoresPing_HighColor	other	
+cg_ScoresPing_Interval	int	100
+cg_ScoresPing_LowColor	other	
+cg_ScoresPing_MaxBars	int	4
+cg_ScoresPing_MedColor	other	
+cg_scriptIconSize	float	0
+cg_showmiss	int	0
+cg_splatterHitAlpha	float	1
+cg_splatterHitFadeInTime	float	0.05
+cg_splatterHitFadeOutTime	float	0.1
+cg_splatterHitFullInTime	float	0
+cg_splatterHitInnerAngle	float	15
+cg_splatterHitInnerRadius	float	0
+cg_splatterHitOntoScreen	bool	0
+cg_splatterHitOuterAngle	float	30
+cg_splatterHitOuterRadius	float	0.6
+cg_splatterTrackAlpha	float	1
+cg_splatterTrackFadeInTime	float	0
+cg_splatterTrackFadeOutTime	float	0.5
+cg_splatterTrackFullInTime	float	0.3
+cg_splatterTrackIndependent	bool	1
+cg_splatterTrackInnerAngle	float	5
+cg_splatterTrackInnerRadius	float	0.4
+cg_splatterTrackOntoScreen	bool	0
+cg_splatterTrackOuterAngle	float	20
+cg_splatterTrackOuterRadius	float	0.6
+cg_sprintMeterDisabledColor	other	
+cg_sprintMeterEmptyColor	other	
+cg_sprintMeterFullColor	other	
+cg_subtitleMinTime	float	3
+cg_subtitleWidthStandard	int	520
+cg_subtitleWidthWidescreen	int	520
+cg_teamChatsOnly	bool	0
+cg_thirdPerson	bool	0
+cg_thirdPersonAngle	float	0
+cg_thirdPersonMode	enum	
+cg_thirdPersonRange	float	120
+cg_turretKillCamBackDist	float	10
+cg_turretKillCamFov	float	50
+cg_turretKillCamUpDist	float	10
+cg_viewVehicleInfluence	float	1
+cg_viewZSmoothingMax	float	16
+cg_viewZSmoothingMin	float	1
+cg_viewZSmoothingTime	float	0.1
+cg_voiceIconSize	float	0
+cg_watersheeting	bool	1
+cg_waterSheeting_brightness	float	0
+cg_waterSheeting_contrast	float	1
+cg_waterSheeting_darkTint	other	
+cg_waterSheeting_desaturation	float	0
+cg_waterSheeting_distortionScaleFactor	other	
+cg_waterSheeting_enable	bool	0
+cg_waterSheeting_lightTint	other	
+cg_waterSheeting_magnitude	float	0.065539
+cg_waterSheeting_radius	float	4.4405
+cg_weapHitCullAngle	float	45
+cg_weapHitCullEnable	bool	1
+cg_weaponCycleDelay	int	0
+cg_weaponHintsCoD1Style	bool	1
+cg_youInKillCamSize	float	6
+chest	other	
+cl_anglespeedkey	float	1.5
+cl_chat	bool	1
+cl_connectionAttempts	int	25
+cl_connectTimeout	float	120
+cl_demoBackJump	int	20000
+cl_demoFastTimescaleSpeed	float	3
+cl_demoForwardJump	int	4000
+cl_demoSlowTimescaleSpeed	float	0.4
+cl_dirSelConvergenceTime	float	0.1
+cl_freelook	bool	
+cl_freezeDemo	bool	0
+cl_hudDrawsBehindUI	bool	1
+cl_ingame	bool	0
+cl_maxpackets	int	30
+cl_migrationTimeout	float	40
+cl_motdString	other	
+cl_mouseAccel	float	0
+cl_noprint	bool	0
+cl_packetdup	int	1
+cl_paused	int	0
+cl_pitchspeed	float	140
+cl_serverStatusResendTime	int	750
+cl_showmouserate	bool	0
+cl_timeout	float	20
+cl_voice	bool	1
+cl_yawspeed	float	140
+clientSideEffects	bool	1
+com_animCheck	bool	0
+com_cinematicEndInWhite	bool	0
+com_errorMessage	other	
+com_errorResolveCommand	other	
+com_errorTitle	other	
+com_filter_output	bool	0
+com_maxfps	int	85
+com_maxFrameTime	int	100
+com_recommendedSet	bool	0
+com_statmon	bool	0
+com_timescale	float	1
+compass	bool	1
+compass_radarline	other	7
+compassCoords	other	
+compassECoordCutoff	float	37
+compassFastRadarUpdateTime	float	2
+compassFriendlyWidth	float	16
+compassHellfireTargetSpot	bool	0
+compassHideSansObjectivePointer	bool	0
+compassHideVehicles	bool	0
+compassMaxRange	float	2500
+compassMinRange	float	0.0001
+compassObjectiveArrowHeight	float	20
+compassObjectiveArrowOffset	float	2
+compassObjectiveArrowRotateDist	float	5
+compassObjectiveArrowWidth	float	20
+compassObjectiveDetailDist	float	10
+compassObjectiveDrawLines	bool	1
+compassObjectiveHeight	float	20
+compassObjectiveIconHeight	float	16
+compassObjectiveIconWidth	float	16
+compassObjectiveMaxHeight	float	70
+compassObjectiveMaxRange	float	2048
+compassObjectiveMinAlpha	float	1
+compassObjectiveMinDistRange	float	1
+compassObjectiveMinHeight	float	-70
+compassObjectiveNearbyDist	float	4
+compassObjectiveNumRings	int	10
+compassObjectiveRingSize	float	80
+compassObjectiveRingTime	int	10000
+compassObjectiveTextHeight	float	18
+compassObjectiveTextScale	float	0.3
+compassObjectiveWidth	float	20
+compassping_enemy	other	7
+compassping_enemyfiring	other	7
+compassping_enemyyelling	other	7
+compassping_explosion	other	7
+compassping_friendly_mp	other	7
+compassping_friendly_party_mp	other	7
+compassping_friendlyfiring_mp	other	7
+compassping_friendlyfiring_party_mp	other	7
+compassping_friendlyyelling_mp	other	7
+compassping_friendlyyelling_party_mp	other	7
+compassping_grenade	other	7
+compassping_sentry_enemy	other	7
+compassping_sentry_enemyfiring	other	7
+compassping_sentry_friendly	other	7
+compassping_sentry_friendlyfiring	other	7
+compassPlayerHeight	float	18.75
+compassPlayerWidth	float	18.75
+compassRadarPingFadeTime	float	4
+compassRadarUpdateTime	float	4
+compassRotation	bool	1
+compassSize	float	1
+compassSoundPingFadeTime	float	2
+compassTickertapeStretch	float	0.5
+con_errormessagetime	float	8
+con_inputBoxColor	other	
+con_inputHintBoxColor	other	
+con_matchPrefixOnly	bool	
+con_miniconlines	int	5
+con_minicontime	float	4
+con_outputBarColor	other	
+con_outputSliderColor	other	
+con_outputWindowColor	other	
+con_typewriterColorGlowCheckpoint	other	
+con_typewriterColorGlowUpdated	other	
+con_typewriterDecayDuration	int	700
+con_typewriterDecayStartTime	int	6000
+con_typewriterPrintSpeed	int	50
+confirm_location	other	
+console	other	3
+constrained	other	
+cpu_speed_12players	float	3
+cpu_speed_18players	float	6
+cpu_speed_8players	float	2.7
+crouch	other	
+current	other	
+damage	other	
+dead	other	
+death	other	
+deathshield	other	
+decode_characters	other	3
+decode_characters_glow	other	3
+default	other	
+defaulttracer	other	
+defaultweapon_mp	other	
+detonate	other	
+developer	int	0
+developer_script	bool	0
+direct	other	
+dlight	other	
+done	other	
+drawEntityCountPos	other	
+drawEntityCountSize	int	32
+drawKillcamData	bool	0
+drawKillcamDataPos	other	
+drawKillcamDataSize	int	32
+drawLagometer	bool	0
+drawServerBandwidth	bool	0
+drawServerBandwidthPos	other	
+dw_addrHandleTimeout	int	5000
+dynEnt_active	bool	
+dynEnt_bulletForce	float	1000
+dynEnt_damageScale	float	1
+dynEnt_explodeForce	float	12500
+dynEnt_explodeMaxEnts	int	20
+dynEnt_explodeMinForce	float	40
+dynEnt_explodeSpinScale	float	3
+dynEnt_explodeUpbias	float	0.5
+dynEnt_explodingBulletForce	float	3500
+dynEnt_explodingBulletMaxEnts	int	5
+dynEnt_explodingBulletMinForce	float	5
+dynEnt_explodingBulletSpinScale	float	1
+dynEnt_explodingBulletUpbias	float	0.5
+empty	other	
+empty_offhand	other	
+end	other	0
+end_firing	other	
+end_firing_left	other	
+entity	other	
+exclusive	other	
+explode	other	
+failed	other	
+fast_radar	other	
+first_person	other	
+fixedtime	int	0
+flash	other	
+flashbang	other	
+FoFIconMaxSize	float	640
+FoFIconMinSize	float	30
+FoFIconScale	float	1.3
+FoFIconSpawnTimeDelay	float	1
+FoFIconSpawnTimeFade	float	5
+follow	other	
+forward	other	
+fraction	other	
+frag	other	
+free	other	
+freelook	other	
+front_left	other	
+front_right	other	
+fs_basegame	other	
+fs_basepath	other	
+fs_cdpath	other	
+fs_copyfiles	bool	0
+fs_debug	int	0
+fs_game	other	
+fs_homepath	other	
+fs_ignoreLocalized	bool	0
+fx_count	bool	0
+fx_cull_elem_draw	bool	1
+fx_cull_elem_spawn	bool	1
+fx_debugBolt	float	0
+fx_draw	bool	1
+fx_drawClouds	bool	1
+fx_enable	bool	1
+fx_freeze	bool	0
+fx_mark_profile	int	0
+fx_marks	bool	
+fx_marks_ents	bool	
+fx_marks_smodels	bool	
+fx_profile	int	0
+fx_profileFilter	other	
+fx_profileSkip	int	0
+fx_profileSort	enum	
+fx_visMinTraceDist	float	80
+g_allowVote	bool	1
+g_clonePlayerMaxVelocity	float	80
+g_deadChat	bool	0
+g_dropForwardSpeed	float	10
+g_dropHorzSpeedRand	float	100
+g_dropUpSpeedBase	float	10
+g_dropUpSpeedRand	float	5
+g_earthquakeEnable	bool	1
+g_fogHalfDistReadOnly	float	0.1
+g_fogMaxOpacityReadOnly	float	1
+g_fogStartDistReadOnly	float	0
+g_friendlyfireDist	float	256
+g_friendlyNameDist	float	15000
+g_gametype	other	
+g_giveAll	bool	0
+g_hardcore	bool	0
+g_inactivity	int	0
+g_knockback	float	1000
+g_listEntity	bool	0
+g_log	other	
+g_logSync	bool	0
+g_mantleBlockTimeBuffer	int	500
+g_maxDroppedWeapons	int	16
+g_minGrenadeDamageSpeed	float	400
+g_motd	other	
+g_no_script_spam	bool	0
+g_password	other	
+g_playerCollisionEjectSpeed	int	25
+g_radiusDamageMax	float	256
+g_redCrosshairs	bool	1
+g_ScoresColor_Allies	other	
+g_ScoresColor_Axis	other	
+g_ScoresColor_EnemyTeam	other	
+g_ScoresColor_Free	other	
+g_ScoresColor_MyParty	other	
+g_ScoresColor_MyTeam	other	
+g_ScoresColor_Spectator	other	
+g_smoothClients	bool	1
+g_sunFogBeginFadeAngleReadOnly	float	0
+g_sunFogColorReadOnly	other	
+g_sunFogDirReadOnly	other	
+g_sunFogEnabledReadOnly	bool	0
+g_sunFogEndFadeAngleReadOnly	float	180
+g_sunFogScaleReadOnly	float	1
+g_synchronousClients	bool	0
+g_TeamColor_Allies	other	
+g_TeamColor_Axis	other	
+g_TeamColor_EnemyTeam	other	
+g_TeamColor_Free	other	
+g_TeamColor_MyParty	other	
+g_TeamColor_MyTeam	other	
+g_TeamColor_Spectator	other	
+g_TeamIcon_Allies	other	
+g_TeamIcon_Axis	other	
+g_TeamIcon_EnemyAllies	other	
+g_TeamIcon_Free	other	
+g_TeamIcon_MyAllies	other	
+g_TeamIcon_MyAxis	other	
+g_TeamIcon_Spectator	other	
+g_TeamName_Allies	other	
+g_TeamName_Axis	other	
+g_TeamTitleColor_EnemyTeam	other	
+g_TeamTitleColor_MyTeam	other	
+g_TeamTitleColor_Spectator	other	
+g_useholdspawndelay	int	
+g_useholdtime	int	0
+g_voiceChatTalkingDuration	int	500
+gameMode	enum	
+gear_rattle_plr_run	other	
+gear_rattle_plr_sprint	other	
+gear_rattle_plr_walk	other	
+gear_rattle_run	other	
+gear_rattle_sprint	other	
+gear_rattle_walk	other	
+gfx_laser	other	6
+gfx_laser_light	other	6
+gfx_tracer_thermal	other	6
+glass_angular_vel	other	
+glass_break	bool	1
+glass_damageToDestroy	int	100
+glass_damageToWeaken	int	25
+glass_destroyed	other	
+glass_edge_angle	other	
+glass_fall_delay	other	
+glass_fall_gravity	float	800
+glass_fall_ratio	other	
+glass_fringe_maxcoverage	float	0.2
+glass_fringe_maxsize	float	150
+glass_fx_chance	float	0.25
+glass_hinge_friction	float	50
+glass_max_pieces_per_frame	int	100
+glass_max_shatter_fx_per_frame	int	6
+glass_meleeDamage	int	1000
+glass_pane_blowout	other	
+glass_pane_breakout	other	
+glass_pane_shatter	other	
+glass_physics_chance	float	0.15
+glass_physics_maxdist	float	512
+glass_radiusDamageMultiplier	float	4
+glass_shard_maxsize	float	300
+glass_shattered_scale	float	48
+glass_trace_interval	int	100
+goal	other	
+goal_changed	other	
+goal_yaw	other	
+grenade	other	
+grenade_fire	other	
+grenade_pullback	other	
+grenadeBounceRestitutionMax	float	0.3
+grenadeBumpFreq	float	0.3
+grenadeBumpMag	float	0.4
+grenadeBumpMax	float	100
+grenadeCurveMax	float	4
+grenadeFrictionHigh	float	0.4
+grenadeFrictionLow	float	0.01
+grenadeFrictionMaxThresh	float	100
+grenadeRestThreshold	float	20
+grenadeRollingEnabled	bool	1
+grenadeWobbleFreq	float	0.08
+grenadeWobbleFwdMag	float	10
+grenadeWobbleSideDamp	float	0.01
+grenadeWobbleSideMag	float	1
+headicontalkballoon	other	7
+headiconyouinkillcam	other	7
+heli_barrelMaxVelocity	float	1250
+heli_barrelSlowdown	float	360
+hiDef	bool	1
+hint_friendly	other	7
+hint_health	other	7
+hint_mantle	other	7
+hit_direction	other	7
+hit_direction_stun	other	7
+hud_bloodOverlayLerpRate	float	0.3
+hud_deathQuoteFadeTime	int	1000
+hud_dpad_arrow	other	7
+hud_enable	bool	
+hud_fade_ammodisplay	float	0
+hud_fade_compass	float	0
+hud_fade_healthbar	float	2
+hud_fade_offhand	float	0
+hud_fade_sprint	float	1.7
+hud_fade_stance	float	1.7
+hud_fadeout_speed	float	0.1
+hud_flash_period_offhand	float	0.5
+hud_flash_time_offhand	float	2
+hud_flashbangicon	other	7
+hud_fofbox_hostile	other	7
+hud_fofbox_hostile_vehicle	other	7
+hud_fofbox_self	other	7
+hud_grenadeicon	other	7
+hud_grenadepointer	other	7
+hud_grenadethrowback	other	7
+hud_health_pulserate_critical	float	0.5
+hud_health_pulserate_injured	float	1
+hud_health_startpulse_critical	float	0.33
+hud_health_startpulse_injured	float	1
+hud_icon_nvg	other	7
+hud_offscreenobjectivepointer	other	7
+hudcolorbar	other	7
+hudElemPausedBrightness	float	0.4
+in_mouse	bool	1
+info_notnull	other	
+intermission	other	
+intro	bool	
+invisible	other	
+item	other	
+item_nightvision_off	other	
+item_nightvision_on	other	
+iwnet_debug	bool	0
+iwnet_maxResendTime	int	120
+iwnet_minResendTime	int	4
+iwnet_sessionFullHeartbeat	int	20000
+iwnet_sessionHeartbeat	int	5000
+iwnet_sessions	bool	1
+iwnet_xuid	int	
+j_head	other	
+j_helmet	other	
+j_mainroot	other	
+j_neck	other	
+j_spine4	other	
+key1	other	
+key2	other	
+killanimscript	other	
+lagometer	other	7
+land_damage	other	
+laserDebug	bool	0
+laserFlarePct	float	0.2
+laserLight	bool	
+laserLightBeginOffset	float	13
+laserLightEndOffset	float	-3
+laserLightRadius	float	3
+laserLightRadius_alt	float	100
+laserLightWithoutNightvision	bool	0
+laserRadius	float	0.8
+laserRadius_alt	float	30
+laserRange	float	1500
+laserRange_alt	float	5000
+left	other	
+light	other	
+loading_sre_fatal	bool	1
+lobby_animationSpeed	int	30
+lobby_animationTilesHigh	int	4
+lobby_animationTilesWide	int	8
+lobby_numAnimationFrames	int	30
+lobby_partySearchWaitTime	int	1000
+lobby_searchingPartyColor	other	
+loc_forceEnglish	bool	0
+loc_language	int	
+loc_translate	bool	1
+loc_warnings	bool	0
+loc_warningsAsErrors	bool	0
+logfile	int	0
+lowAmmoWarningColor1	other	
+lowAmmoWarningColor2	other	
+lowAmmoWarningNoAmmoColor1	other	
+lowAmmoWarningNoAmmoColor2	other	
+lowAmmoWarningNoReloadColor1	other	
+lowAmmoWarningNoReloadColor2	other	
+lowAmmoWarningPulseFreq	float	2.3
+lowAmmoWarningPulseMax	float	1.5
+lowAmmoWarningPulseMin	float	0
+lsp_debug	bool	0
+m_filter	bool	0
+m_forward	float	0.25
+m_pitch	float	0.022
+m_side	float	0.25
+m_yaw	float	0.022
+mantle_check_angle	float	60
+mantle_check_radius	float	0.1
+mantle_check_range	float	20
+mantle_enable	bool	1
+mantle_max_vertical_end_velocity	float	0
+mantle_view_yawcap	float	60
+manual	other	
+manual_ai	other	
+manual_change	other	
+map_location_selector_arrow	other	7
+mapcrc	int	0
+mapname	other	
+masterPort	int	20810
+masterServerName	other	
+matchmaking_debug	bool	1
+maxVoicePacketsPerSec	int	100
+maxVoicePacketsPerSecForServer	int	20
+melee_debug	bool	0
+melee_hit	other	
+melee_hit_other	other	
+melee_knife_hit_body	other	
+melee_knife_hit_other	other	
+melee_knife_hit_shield	other	
+menuresponse	other	
+middle_left	other	
+middle_right	other	
+migration_dvarErrors	bool	1
+missile_fire	other	
+missile_stuck	other	
+missileExplosionLiftDistance	float	32
+missileGlassShatterVel	float	600
+missileHellfireMaxSlope	float	0.5
+missileHellfireUpAccel	float	1000
+missileJavAccelClimb	float	300
+missileJavAccelDescend	float	4500
+missileJavClimbAngleDirect	float	85
+missileJavClimbAngleTop	float	50
+missileJavClimbCeilingDirect	float	0
+missileJavClimbCeilingTop	float	3000
+missileJavClimbHeightDirect	float	10000
+missileJavClimbHeightTop	float	15000
+missileJavClimbToOwner	float	700
+missileJavDuds	bool	0
+missileJavSpeedLimitClimb	float	1000
+missileJavTurnDecel	float	0.05
+missileJavTurnRateDirect	float	60
+missileJavTurnRateTop	float	100
+missileMacross	bool	0
+missileRemoteFOV	float	15
+missileRemoteSpeedDown	float	500
+missileRemoteSpeedTargetRange	other	
+missileRemoteSpeedUp	float	2000
+missileRemoteSteerPitchRange	other	
+missileRemoteSteerPitchRate	float	35
+missileRemoteSteerYawRate	float	35
+missileWaterMaxDepth	float	60
+MOD_CRUSH	other	
+MOD_EXPLOSIVE	other	
+MOD_EXPLOSIVE_BULLET	other	
+MOD_FALLING	other	
+MOD_GRENADE	other	
+MOD_GRENADE_SPLASH	other	
+MOD_HEAD_SHOT	other	
+MOD_IMPACT	other	
+MOD_MELEE	other	
+MOD_PISTOL_BULLET	other	
+MOD_PROJECTILE	other	
+MOD_PROJECTILE_SPLASH	other	
+MOD_RIFLE_BULLET	other	
+MOD_SUICIDE	other	
+MOD_TRIGGER_HURT	other	
+MOD_UNKNOWN	other	
+monkeytoy	bool	0
+motd	other	
+motiontracker3d_bg	other	7
+motiontracker3d_ping_enemy_mp	other	7
+motiontracker3d_ping_friendly_mp	other	7
+motiontracker3d_sweep	other	7
+motiontracker_ping	other	
+motiontracker_pong	other	
+motionTrackerBlurDuration	float	0.2
+motionTrackerCenterX	float	0
+motionTrackerCenterY	float	-0.37
+motionTrackerPingFadeTime	float	3
+motionTrackerPingPitchAddPerEnemy	float	0
+motionTrackerPingPitchBase	float	1
+motionTrackerPingPitchNearby	float	2
+motionTrackerRange	float	1600
+motionTrackerSweepAngle	float	90
+motionTrackerSweepInterval	float	3
+motionTrackerSweepSpeed	float	2000
+movedone	other	
+movement_foliage	other	
+MSWHEEL_ROLLMSG	other	
+name	other	
+near_goal	other	
+net_ip	other	
+net_lanauthorize	bool	0
+net_noipx	bool	0
+net_noudp	bool	0
+net_port	int	28960
+net_socksEnabled	bool	0
+net_socksPassword	other	
+net_socksPort	int	1080
+net_socksServer	other	
+net_socksUsername	other	
+nextdemo	other	
+nextmap	other	
+night_vision_off	other	
+night_vision_on	other	
+nightvision_overlay_goggles	other	7
+nightVisionDisableEffects	bool	0
+nightVisionFadeInOutTime	float	0.1
+nightVisionPowerOnTime	float	0.3
+none	other	
+normal	other	
+normal_radar	other	
+nottalkingicon	other	3
+objective	other	7
+objective_friendly_chat	other	7
+objective_friendly_party_chat	other	7
+objectiveFadeTimeGoingOff	float	0.5
+objectiveFadeTimeGoingOn	float	1
+objectiveFadeTimeWaitOff	float	2
+objectiveFadeTimeWaitOn	float	2
+objectiveFadeTooClose	float	0.1
+objectiveFadeTooFar	float	25
+objectiveFontSize	float	0.6
+objectiveTextOffsetY	float	-5.33
+offhand	other	
+offhand_end	other	
+onlinegame	bool	1
+onlineunrankedgameandhost	bool	0
+origin	other	
+other	other	
+overrideNVGModelWithKnife	bool	0
+painReverbDryLevel	float	0.5
+painReverbRoomType	enum	
+painReverbWetLevel	float	0.4
+painVisionLerpOutRate	float	0.3
+painVisionTriggerHealth	float	0.55
+party_autoteams	bool	1
+party_connectTimeout	int	1000
+party_currentSearchTier	int	2
+party_debug	bool	0
+party_defaultSearchTier	int	2
+party_firstSubpartyIndex	int	0
+party_gamesize	other	
+party_gameStartTimerLength	int	10
+party_gametype	other	
+party_hostname	other	
+party_IAmSelected	bool	0
+party_joinInProgressPingBias	int	-20
+party_kickplayerquestion	other	
+party_listFocus	bool	0
+party_lobbyPlayerCount	other	
+party_mapname	other	
+party_matchedPlayerCount	int	4
+party_maxplayers	int	16
+party_maxPrivatePartyPlayers	int	18
+party_maxSearchTier	int	6
+party_maxTeamDiff	int	1
+party_membersMissingMapPack	bool	0
+party_minLobbyTime	int	60
+party_minplayers	int	2
+party_msPerTier	int	50
+party_oneSlotOpenPingBias	int	-20
+party_over25FullPingBias	int	-5
+party_over50FullPingBias	int	-10
+party_over75FullPingBias	int	-15
+party_partyPlayerCount	other	
+party_playervisible	bool	0
+party_pregameStartTimerLength	int	5
+party_searchPauseTime	int	2000
+party_searchRandomDelay	int	500
+party_searchResultsLifetime	int	45000
+party_searchResultsMin	int	2000
+party_selectedIndex	int	0
+party_selectedIndexChangedTime	int	0
+party_statusString	other	
+party_teambased	bool	1
+party_teamsVisible	bool	0
+party_timer	int	0
+party_vetoButtonVisible	bool	0
+party_vetoDelayTime	int	4
+party_vetoPassed	bool	0
+party_vetoPercentRequired	float	0.501
+party_vetoStatus	other	
+partymigrate_broadcast_interval	int	200
+partymigrate_cpuBonusPing	int	25
+partymigrate_cpuBonusThreshold	float	0.5
+partymigrate_pingtest_retry	int	100
+partymigrate_pingtest_timeout	int	600
+partymigrate_selectiontime	int	1800
+partymigrate_timeout	int	8000
+partymigrate_timeoutmax	int	15000
+pelvis	other	
+perk_bulletPenetrationMultiplier	float	2
+perk_diveDistanceCheck	float	64
+perk_diveGravityScale	float	0.75
+perk_diveVelocity	float	250
+perk_diveViewRollResetSpeed	float	4
+perk_diveViewRollSpeed	float	0.5
+perk_diveViewRollTarget	float	45
+perk_extendedMagsMGAmmo	int	10
+perk_extendedMagsPistolAmmo	int	5
+perk_extendedMagsRifleAmmo	int	10
+perk_extendedMagsSMGAmmo	int	10
+perk_extendedMagsSpreadAmmo	int	5
+perk_extraBreath	float	5
+perk_footstepVolumeAlly	float	0.25
+perk_footstepVolumeEnemy	float	4
+perk_footstepVolumePlayer	float	0.25
+perk_grenadeDeath	other	
+perk_improvedExtraBreath	float	5
+perk_lightWeightViewBobScale	float	0.75
+perk_parabolicAngle	float	180
+perk_parabolicIcon	other	
+perk_parabolicRadius	float	400
+perk_quickDrawSpeedScale	float	1.5
+perk_sprintMultiplier	float	2
+perk_sprintRecoveryMultiplierActual	float	0.6
+perk_weapRateMultiplier	float	0.75
+perk_weapReloadMultiplier	float	0.5
+perk_weapSpreadMultiplier	float	0.65
+phys_autoDisableAngular	float	57
+phys_autoDisableFastAngular	float	270
+phys_autoDisableFastLinear	float	40
+phys_autoDisableLinear	float	20
+phys_bulletSpinScale	float	3
+phys_bulletUpBias	float	0.5
+phys_cfm	float	0.0001
+phys_collUseEntities	bool	0
+phys_contact_cfm	float	1e-05
+phys_contact_cfm_ragdoll	float	0.001
+phys_contact_cfm_vehicle	float	0.001
+phys_contact_cfm_vehicleSoft	float	0.05
+phys_contact_erp	float	0.8
+phys_contact_erp_ragdoll	float	0.3
+phys_contact_erp_vehicle	float	0.5
+phys_contact_erp_vehicleSoft	float	0.05
+phys_csl	float	0.3
+phys_dragAngular	float	0.5
+phys_dragLinear	float	0.03
+phys_frictionScale	float	1
+phys_gravity	float	-800
+phys_gravity_ragdoll	float	-800
+phys_gravityChangeWakeupRadius	float	120
+phys_jitterMaxMass	float	200
+phys_joint_cfm	float	0.0001
+phys_joint_stop_cfm	float	0.0001
+phys_joint_stop_erp	float	0.8
+phys_jointPullThreshold	float	4
+phys_mcv	float	20
+phys_mcv_ragdoll	float	1000
+phys_mcv_vehicle	float	300
+phys_minImpactMomentum	float	250
+phys_narrowObjMaxLength	float	4
+phys_noIslands	bool	0
+phys_qsi	int	
+phys_reorderConst	bool	1
+physics_finished	other	
+physVeh_collideWithClipOnly	bool	0
+physVeh_explodeForce	float	800
+physVeh_jump	bool	0
+physVeh_minImpactMomentum	float	17.6
+physVeh_pathConstraintCfm	float	1e-06
+physVeh_pathConstraintErp	float	0.8
+physVeh_slideReductionForHighSpeed	float	0
+physVeh_StepsPerFrame	int	3
+pickupPrints	bool	0
+ping_default_min	int	50
+ping_increment	int	10
+ping_searches_per	int	2
+pistol	other	
+plane_waypoint	other	
+player	other	
+player_adsExitDelay	int	0
+player_backSpeedScale	float	0.7
+player_breath_fire_delay	float	0
+player_breath_gasp_lerp	float	6
+player_breath_gasp_scale	float	4.5
+player_breath_gasp_time	float	1
+player_breath_hold_lerp	float	1
+player_breath_hold_time	float	4.5
+player_breath_snd_delay	float	1
+player_breath_snd_lerp	float	2
+player_debugHealth	bool	0
+player_dmgtimer_flinchTime	int	500
+player_dmgtimer_maxTime	float	750
+player_dmgtimer_minScale	float	0
+player_dmgtimer_stumbleTime	int	500
+player_dmgtimer_timePerPoint	float	100
+player_footstepsThreshhold	float	0
+player_lastStandCrawlSpeedScale	float	0.2
+player_lastStandDebug	bool	0
+player_lean_rotate_crouch_left	float	0.8
+player_lean_rotate_crouch_right	float	0.3
+player_lean_rotate_left	float	0.8
+player_lean_rotate_right	float	0.4
+player_lean_shift_crouch_left	float	4
+player_lean_shift_crouch_right	float	15
+player_lean_shift_left	float	5
+player_lean_shift_right	float	9
+player_meleeHeight	float	
+player_meleeRange	float	64
+player_meleeWidth	float	
+player_MGUseRadius	float	128
+player_move_factor_on_torso	float	0
+player_moveThreshhold	float	10
+player_scopeExitOnDamage	bool	0
+player_spectateSpeedScale	float	1
+player_sprintCameraBob	float	0.5
+player_sprintForwardMinimum	int	105
+player_sprintMinTime	float	1
+player_sprintRechargePause	float	0
+player_sprintSpeedScale	float	1.5
+player_sprintStrafeSpeedScale	float	0.667
+player_sprintTime	float	4
+player_sprintUnlimited	bool	0
+player_strafeAnimCosAngle	float	0.5
+player_strafeSpeedScale	float	0.8
+player_stunWhiteFlash	bool	0
+player_sustainAmmo	bool	0
+player_throwbackInnerRadius	float	90
+player_throwbackOuterRadius	float	160
+player_turnAnims	bool	0
+player_useRadius	float	128
+player_view_pitch_down	float	85
+player_view_pitch_up	float	85
+playing	other	
+playlist	int	0
+playlistFilename	other	
+position	other	
+primary	other	
+primaryoffhand	other	
+privateMatch_joinPassword	other	
+privateMatch_serverPassword	other	
+profileMenuOption_blacklevel	float	0
+profileMenuOption_gamma	float	0.8
+profileMenuOption_safeAreaHorz	float	0.85
+profileMenuOption_safeAreaVert	float	0.85
+projectile_impact	other	
+prone	other	
+qgear_rattle_plr_run	other	
+qgear_rattle_plr_sprint	other	
+qgear_rattle_plr_walk	other	
+qgear_rattle_run	other	
+qgear_rattle_sprint	other	
+qgear_rattle_walk	other	
+r_aaAlpha	enum	
+r_aaMaxQuality	int	0
+r_aaSamples	int	1
+r_aspectRatio	enum	
+r_atlasAnimFPS	int	15
+r_autopriority	bool	0
+r_blacklevel	float	0
+r_blur	float	0
+r_brightness	float	0
+r_cacheModelLighting	bool	1
+r_clear	enum	
+r_clearColor	other	
+r_clearColor2	other	
+r_colorMap	enum	
+r_contrast	float	1
+r_customMode	other	
+r_debugShader	enum	
+r_depthPrepass	enum	
+r_desaturation	float	1
+r_detail	bool	1
+r_detailMap	enum	
+r_diffuseColorScale	float	1
+r_displayMode	enum	
+r_displayRefresh	enum	
+r_distortion	bool	
+r_dlightLimit	int	4
+r_dof_bias	float	0.5
+r_dof_enable	bool	
+r_dof_farBlur	float	1.8
+r_dof_farEnd	float	7000
+r_dof_farStart	float	1000
+r_dof_nearBlur	float	6
+r_dof_nearEnd	float	60
+r_dof_nearStart	float	10
+r_dof_viewModelEnd	float	8
+r_dof_viewModelStart	float	2
+r_dpvsFilterDebug	bool	0
+r_drawDecals	bool	1
+r_drawSun	bool	
+r_drawWater	bool	
+r_envMapOverride	bool	0
+r_fastSkin	bool	0
+r_filmAltShader	bool	1
+r_filmTweakBrightness	float	0
+r_filmTweakContrast	float	1.4
+r_filmTweakDarkTint	other	
+r_filmTweakDesaturation	float	0.2
+r_filmTweakDesaturationDark	float	0.2
+r_filmTweakEnable	bool	0
+r_filmTweakInvert	bool	0
+r_filmTweakLightTint	other	
+r_filmTweakMediumTint	other	
+r_filmUseTweaks	bool	0
+r_floatz	bool	1
+r_fog	bool	1
+r_forceLod	enum	
+r_fullbright	bool	0
+r_gamma	float	0.8
+r_glow	bool	1
+r_glow_allowed	bool	0
+r_glow_allowed_script_forced	bool	0
+r_glowTweakBloomCutoff	float	0.5
+r_glowTweakBloomDesaturation	float	0
+r_glowTweakBloomIntensity0	float	1
+r_glowTweakEnable	bool	0
+r_glowTweakRadius0	float	5
+r_glowUseTweaks	bool	0
+r_gpuSync2	bool	
+r_heroLighting	bool	1
+r_highLodDist	float	-1
+r_ignorehwgamma	bool	0
+r_inGameVideo	bool	
+r_lightCacheLessFrequentMaxDistance	float	64
+r_lightCacheLessFrequentPeriod	int	10
+r_lightGridContrast	float	0
+r_lightGridEnableTweaks	bool	0
+r_lightGridIntensity	float	1
+r_lightGridUseTweakedValues	bool	1
+r_lightMap	enum	
+r_loadForRenderer	bool	1
+r_lockPvs	bool	0
+r_lodBiasRigid	float	0
+r_lodBiasSkinned	float	0
+r_lodScaleRigid	float	1
+r_lodScaleSkinned	float	1
+r_lowestLodDist	float	-1
+r_lowLodDist	float	-1
+r_mediumLodDist	float	-1
+r_mode	enum	
+r_monitor	int	0
+r_normal	bool	1
+r_normalMap	enum	
+r_outdoor	bool	1
+r_outdoorFeather	float	8
+r_picmip	int	0
+r_picmip_bump	int	0
+r_picmip_manual	bool	0
+r_picmip_spec	int	0
+r_picmip_water	int	0
+r_polygonOffsetBias	float	-1
+r_polygonOffsetScale	float	-1
+r_portalBevels	float	0.7
+r_portalBevelsOnly	bool	0
+r_portalMinClipArea	float	0.02
+r_portalMinRecurseDepth	int	2
+r_portalWalkLimit	int	0
+r_preloadShaders	bool	0
+r_pretess	bool	1
+r_primaryLightTweakDiffuseStrength	float	1
+r_primaryLightTweakSpecularStrength	float	1
+r_primaryLightUseTweaks	bool	0
+r_rendererInUse	enum	
+r_rendererPreference	enum	
+r_scaleViewport	float	1
+r_showFbColorDebug	enum	
+r_showFloatZDebug	int	0
+r_showLightGrid	int	0
+r_showMissingLightGrid	bool	0
+r_showPortals	int	0
+r_showPortalsOverview	float	0
+r_singleCell	bool	0
+r_skipPvs	bool	0
+r_smc_enable	bool	1
+r_smc_optimize	bool	1
+r_smp_backend	bool	1
+r_smp_worker_thread0	bool	
+r_smp_worker_thread1	bool	
+r_specular	bool	
+r_specularColorScale	float	2.5
+r_specularMap	enum	
+r_spotLightBrightness	float	14
+r_spotLightEndRadius	float	196
+r_spotLightEntityShadows	bool	1
+r_spotLightExponent	int	2
+r_spotLightFovInnerFraction	float	0.5
+r_spotLightMaxLength	float	5000
+r_spotLightShadows	bool	1
+r_spotLightStartRadius	float	36
+r_sse_skinning	bool	1
+r_subwindow	other	
+r_sun_from_dvars	bool	0
+r_sun_fx_position	other	
+r_sunblind_fadein	float	0.5
+r_sunblind_fadeout	float	3
+r_sunblind_max_angle	float	5
+r_sunblind_max_darken	float	0.75
+r_sunblind_min_angle	float	30
+r_sunflare_fadein	float	1
+r_sunflare_fadeout	float	1
+r_sunflare_max_alpha	float	1
+r_sunflare_max_angle	float	2
+r_sunflare_max_size	float	2500
+r_sunflare_min_angle	float	45
+r_sunflare_min_size	float	0
+r_sunflare_shader	other	
+r_sunglare_fadein	float	0.5
+r_sunglare_fadeout	float	3
+r_sunglare_max_angle	float	5
+r_sunglare_max_lighten	float	0.75
+r_sunglare_min_angle	float	30
+r_sunsprite_size	float	16
+r_texFilterAnisoMax	int	16
+r_texFilterAnisoMin	int	1
+r_texFilterDisable	bool	0
+r_texFilterMipBias	float	0
+r_texFilterMipMode	enum	
+r_vc_makelog	int	0
+r_vc_showlog	int	0
+r_vsync	bool	1
+r_warningRepeatDelay	float	5
+r_zfar	float	0
+r_zFeather	bool	
+r_znear	float	4
+r_znear_depthhack	float	0.1
+radarjamDistMax	float	800
+radarjamDistMin	float	350
+radarjamSinCurve	bool	0
+radius_damage_debug	bool	0
+ragdoll_baselerp_time	int	1000
+ragdoll_bullet_force	float	500
+ragdoll_bullet_upbias	float	0.5
+ragdoll_debug	int	0
+ragdoll_dump_anims	bool	0
+ragdoll_enable	bool	
+ragdoll_explode_force	float	18000
+ragdoll_explode_upbias	float	0.8
+ragdoll_exploding_bullet_force	float	5000
+ragdoll_exploding_bullet_upbias	float	0.8
+ragdoll_fps	int	20
+ragdoll_idle_min_velsq	float	2
+ragdoll_jitter_scale	float	1
+ragdoll_jointlerp_time	int	3000
+ragdoll_max_life	int	4500
+ragdoll_max_simulating	int	16
+ragdoll_max_stretch_pct	float	10
+ragdoll_rotvel_scale	float	1
+ragdoll_self_collision_scale	float	1.2
+ragdoll_stretch_iters	int	10
+reached_end_node	other	
+reached_wait_node	other	
+reached_wait_speed	other	
+reliableResendTime	int	300
+reliableTimeoutTime	int	20000
+reload	other	
+reload_start	other	
+RemoteCameraSounds_DryLevel	float	0.1
+RemoteCameraSounds_RoomType	enum	
+RemoteCameraSounds_WetLevel	float	0.5
+remotemissile_target_friendly	other	7
+remotemissile_target_hostile	other	7
+requireOpenNat	bool	1
+result	other	
+reverse	other	
+right	other	
+rocket	other	
+rotatedone	other	
+safeArea_adjusted_horizontal	float	1
+safeArea_adjusted_vertical	float	1
+safeArea_horizontal	float	0.85
+safeArea_vertical	float	0.85
+scavenger	other	
+scr_game_allowkillcam	int	0
+scr_team_fftype	int	0
+script_brushmodel	other	
+script_model	other	
+script_origin	other	
+script_vehicle	other	
+script_vehicle_collision	other	
+script_vehicle_collmap	other	
+script_vehicle_corpse	other	
+secondaryoffhand	other	
+sensitivity	float	5
+sentry	other	
+sentry_offline	other	
+sentry_placement_feet_offset	other	
+sentry_placement_feet_trace_dist_z	float	20
+sentry_placement_trace_dist	float	42
+sentry_placement_trace_min_normal	float	0.7
+sentry_placement_trace_pitch	float	20
+sentry_placement_trace_radius	float	30
+sentry_placement_trace_radius_canon_safety	float	5
+server_hardware_linux_dedicated	other	3
+server_hardware_mac_dedicated	other	3
+server_hardware_mac_listen	other	3
+server_hardware_unknown	other	3
+server_hardware_win_dedicated	other	3
+server_hardware_win_listen	other	3
+session_advertiseFailedSearchCount	int	6
+session_immediateDeleteTinySessions	bool	0
+session_nonblocking	bool	1
+shieldBlastDamageProtection_120	float	0.55
+shieldBlastDamageProtection_180	float	0.15
+shieldBlastDamageProtection_30	float	0.95
+shieldBlastDamageProtection_60	float	0.8
+shieldImpactBulletShakeDuration	int	500
+shieldImpactBulletShakeScale	float	0.35
+shieldImpactExplosionHighShakeDuration	int	1250
+shieldImpactExplosionHighShakeScale	float	0.5
+shieldImpactExplosionLowShakeDuration	int	800
+shieldImpactExplosionLowShakeScale	float	0.4
+shieldImpactExplosionThreshold	int	85
+shieldImpactMissileShakeDuration	int	1500
+shieldImpactMissileShakeScale	float	0.5
+shortversion	other	
+slowmo_active	other	
+slowmo_passive	other	
+sm_enable	bool	
+sm_fastSunShadow	bool	1
+sm_lightScore_eyeProjectDist	float	64
+sm_lightScore_spotProjectFrac	float	0.125
+sm_maxLights	int	4
+sm_minSpotLightScore	float	0.5
+sm_polygonOffsetBias	float	0.125
+sm_polygonOffsetScale	float	2
+sm_qualitySpotShadow	bool	1
+sm_spotDistCull	bool	1
+sm_spotEnable	bool	1
+sm_spotLimit	int	4
+sm_spotShadowFadeTime	float	1
+sm_strictCull	bool	1
+sm_sunEnable	bool	1
+sm_sunSampleSizeNear	float	0.25
+sm_sunShadowCenter	other	
+sm_sunShadowScale	float	1
+sm_sunShadowScaleLocked	bool	0
+smoke	other	
+snd_channelvolprio_holdbreath	other	
+snd_channelvolprio_pain	other	
+snd_channelvolprio_shellshock	other	
+snd_cinematicVolumeScale	float	0.5
+snd_draw3D	enum	
+snd_drawInfo	enum	
+snd_enable2D	bool	1
+snd_enable3D	bool	1
+snd_enableEq	bool	
+snd_enableReverb	bool	1
+snd_enableStream	bool	1
+snd_enveffectsprio_level	other	
+snd_enveffectsprio_shellshock	other	
+snd_errorOnMissing	bool	0
+snd_levelFadeTime	int	250
+snd_omnidirectionalPercentage	float	0.25
+snd_slaveFadeTime	int	500
+snd_touchStreamFilesOnLoad	bool	0
+snd_usingXAudio2RestartFix	bool	1
+snd_volume	float	0.8
+spawned	other	
+spectating_cycle	other	
+spectator	other	
+splatter	other	7
+splitscreen	bool	0
+sprint_begin	other	
+sprint_end	other	
+stance_crouch	other	7
+stance_flash	other	7
+stance_prone	other	7
+stance_stand	other	7
+stand	other	
+stat_version	int	10
+stringtable_debug	int	0
+suppression	other	
+suppression_end	other	
+surfacetype	other	
+sv_allowAnonymous	bool	0
+sv_allowClientConsole	bool	1
+sv_allowDownload	bool	
+sv_allowedClan1	other	
+sv_allowedClan2	other	
+sv_clientArchive	bool	1
+sv_connectTimeout	int	120
+sv_floodProtect	bool	1
+sv_hostname	other	
+sv_hugeSnapshotDelay	int	200
+sv_hugeSnapshotSize	int	4000
+sv_iwdNames	other	
+sv_iwds	other	
+sv_kickBanTime	float	300
+sv_maxclients	int	18
+sv_network_fps	int	50
+sv_packet_info	bool	0
+sv_padPackets	int	0
+sv_paused	int	0
+sv_privateClients	int	0
+sv_privateClientsForClients	int	0
+sv_privatePassword	other	
+sv_reconnectlimit	int	3
+sv_referencedFFCheckSums	other	
+sv_referencedFFNames	other	
+sv_referencedIwdNames	other	
+sv_referencedIwds	other	
+sv_rejoinTimeout	int	5
+sv_running	bool	0
+sv_showAverageBPS	bool	0
+sv_timeout	int	20
+sv_voiceQuality	int	3
+sv_zombietime	int	2
+sys_configSum	int	0
+sys_configureGHz	float	0
+sys_gpu	other	
+sys_lockThreads	enum	
+sys_quitMigrateTime	int	15000
+sys_smp_allowed	bool	
+sys_SSE	bool	
+sys_sysMB	int	0
+systemlink	bool	0
+tag_aim	other	
+tag_aim_animated	other	
+tag_aim_pivot	other	
+tag_barrel	other	
+tag_body	other	
+tag_brass	other	
+tag_butt	other	
+tag_camera	other	
+tag_clip	other	
+tag_detach	other	
+tag_engine_left	other	
+tag_engine_right	other	
+tag_eotech_reticle	other	
+tag_eye	other	
+tag_flash	other	
+tag_flash_11	other	
+tag_flash_2	other	
+tag_flash_22	other	
+tag_flash_3	other	
+tag_flash_silenced	other	
+tag_fx	other	
+tag_gasmask	other	
+tag_gasmask2	other	
+tag_inhand	other	
+tag_knife_fx	other	
+tag_laser	other	
+tag_motion_tracker_fx	other	
+tag_origin	other	
+tag_player	other	
+tag_popout	other	
+tag_reticle_acog	other	
+tag_reticle_red_dot	other	
+tag_reticle_tavor_scope	other	
+tag_reticle_thermal_scope	other	
+tag_screen_bl	other	
+tag_screen_br	other	
+tag_screen_tl	other	
+tag_stowed_back	other	
+tag_sync	other	
+tag_turret	other	
+tag_turret_base	other	
+tag_weapon	other	
+tag_weapon_chest	other	
+tag_weapon_left	other	
+tag_weapon_right	other	
+tag_wheel_back_left	other	
+tag_wheel_back_right	other	
+tag_wheel_front_left	other	
+tag_wheel_front_right	other	
+tag_wheel_middle_left	other	
+tag_wheel_middle_right	other	
+talkingicon	other	3
+target_script_trigger	other	
+testClients_doAttack	bool	1
+testClients_doCrouch	bool	0
+testClients_doMove	bool	1
+testClients_doReload	bool	1
+testClients_watchKillcam	bool	1
+thermal	other	
+thermal_playerModel	other	
+thermalBlurFactorNoScope	int	250
+thermalBlurFactorScope	int	250
+third_person	other	
+throwingknife	other	
+timescale	float	1
+top	other	
+touch	other	
+tracer_explosiveColor1	other	
+tracer_explosiveColor2	other	
+tracer_explosiveColor3	other	
+tracer_explosiveColor4	other	
+tracer_explosiveColor5	other	
+tracer_explosiveColor6	other	
+tracer_explosiveOverride	bool	1
+tracer_explosiveWidth	float	15
+tracer_firstPersonMaxWidth	float	4
+tracer_stoppingPowerColor1	other	
+tracer_stoppingPowerColor2	other	
+tracer_stoppingPowerColor3	other	
+tracer_stoppingPowerColor4	other	
+tracer_stoppingPowerColor5	other	
+tracer_stoppingPowerColor6	other	
+tracer_stoppingPowerOverride	bool	0
+tracer_stoppingPowerWidth	float	6
+tracer_thermalWidthMult	float	2
+trigger	other	
+trigger_damage	other	
+trigger_use	other	
+trigger_use_touch	other	
+trophy_explode	other	
+truck_cam	other	
+turret_adsEnabled	bool	1
+turret_adsFov	float	35
+turret_adsTime	float	250
+turret_deactivate	other	
+turret_fire	other	
+turret_fov	float	55
+turret_no_vis	other	
+turret_not_on_target	other	
+turret_on_target	other	
+turret_on_vistarget	other	
+turret_pitch_clamped	other	
+turret_rotate_stopped	other	
+turret_yaw_clamped	other	
+turretownerchange	other	
+turretstatechange	other	
+ui_allow_classchange	bool	0
+ui_allow_teamchange	bool	0
+ui_bigFont	float	0.4
+ui_borderLowLightScale	float	0.6
+ui_browserFriendlyfire	int	-1
+ui_browserKillcam	int	-1
+ui_browserMod	int	0
+ui_browserShowDedicated	bool	0
+ui_browserShowEmpty	bool	
+ui_browserShowFull	bool	
+ui_browserShowPassword	int	-1
+ui_browserShowPure	bool	
+ui_buildLocation	other	
+ui_buildSize	float	0.2
+ui_cinematicsTimestamp	bool	0
+ui_connectScreenTextGlowColor	other	
+ui_currentFeederMapIndex	int	0
+ui_currentMap	int	0
+ui_cursor	other	0
+ui_customClassName	other	
+ui_customModeEditName	other	
+ui_customModeName	other	
+ui_debugMode	bool	0
+ui_drawCrosshair	bool	
+ui_extraBigFont	float	0.55
+ui_gametype	other	
+ui_hud_hardcore	bool	0
+ui_joinGametype	int	0
+ui_mapname	other	
+ui_netGametype	int	0
+ui_netGametypeName	other	
+ui_netSource	int	1
+ui_partyFull	bool	0
+ui_playerPartyColor	other	
+ui_scrollbar	other	3
+ui_scrollbar_arrow_dwn_a	other	3
+ui_scrollbar_arrow_left	other	3
+ui_scrollbar_arrow_right	other	3
+ui_scrollbar_arrow_up_a	other	3
+ui_scrollbar_thumb	other	3
+ui_showEndOfGame	bool	0
+ui_showList	bool	0
+ui_showMenuOnly	other	
+ui_slider2	other	3
+ui_sliderbutt_1	other	3
+ui_sliderSteps	float	40
+ui_smallFont	float	0.25
+ui_textScrollFadeTime	float	0.2
+ui_textScrollPauseEnd	float	3
+ui_textScrollPauseStart	float	1
+ui_textScrollSpeed	float	30
+uiscript_debug	int	0
+upnp_maxAttempts	int	4
+useMapPreloading	bool	1
+useonlinestats	bool	0
+useRelativeTeamColors	bool	1
+useSvMapPreloading	bool	1
+useTagFlashSilenced	bool	1
+veh_aiOverSteerScale	float	1
+veh_boatbounce	other	
+veh_boneControllerLodDist	float	2000
+veh_collision	other	
+veh_jolt	other	
+veh_landed	other	
+veh_leftground	other	
+veh_predictedcollision	other	
+veh_thirdPersonCam	bool	0
+vehAudio_inAirPitchDownLerp	float	1.2
+vehAudio_inAirPitchUpLerp	float	0.75
+vehAudio_spawnVolumeTime	float	2
+vehCam_angles	other	
+vehCam_editMode	bool	0
+vehCam_freeLook	bool	0
+vehCam_offset	other	
+vehCam_pitchClamp	float	45
+vehCam_pitchTurnRate	float	90
+vehCam_radius	float	0
+vehCam_speedInfluence	float	0
+vehCam_yawClamp	float	45
+vehCam_yawTurnRate	float	260
+vehCam_zOffsetMode	enum	
+vehHelicopterDecelerationFwd	float	0.5
+vehHelicopterDecelerationSide	float	1
+vehHelicopterHeadSwayDontSwayTheTurret	bool	1
+vehHelicopterHoverSpeedThreshold	float	400
+vehHelicopterInvertUpDown	bool	0
+vehHelicopterJitterJerkyness	float	0.3
+vehHelicopterLookaheadTime	float	1
+vehHelicopterMaxAccel	float	45
+vehHelicopterMaxAccelVertical	float	30
+vehHelicopterMaxPitch	float	35
+vehHelicopterMaxRoll	float	35
+vehHelicopterMaxSpeed	float	150
+vehHelicopterMaxSpeedVertical	float	65
+vehHelicopterMaxYawAccel	float	90
+vehHelicopterMaxYawRate	float	120
+vehHelicopterRightStickDeadzone	float	0.3
+vehHelicopterScaleMovement	bool	1
+vehHelicopterSoftCollisions	bool	0
+vehHelicopterStrafeDeadzone	float	0.3
+vehHelicopterTiltFromAcceleration	float	2
+vehHelicopterTiltFromControllerAxes	float	0
+vehHelicopterTiltFromDeceleration	float	2
+vehHelicopterTiltFromFwdAndYaw	float	0
+vehHelicopterTiltFromFwdAndYaw_VelAtMaxTilt	float	1
+vehHelicopterTiltFromVelocity	float	1
+vehHelicopterTiltMomentum	float	0.4
+vehHelicopterTiltSpeed	float	1.2
+vehHelicopterYawOnLeftStick	float	5
+vehicle_dismount	other	
+vehicle_mount	other	
+version	other	
+vid_xpos	int	3
+vid_ypos	int	22
+viewModelDebugNotetracks	bool	0
+viewModelHacks	bool	1
+voiceDebug	bool	0
+voiceDegrade	bool	0
+vote	other	
+waypointDistScaleRangeMax	float	3000
+waypointDistScaleRangeMin	float	1000
+waypointDistScaleSmallest	float	0.8
+waypointIconHeight	float	36
+waypointIconWidth	float	36
+waypointOffscreenCornerRadius	float	105
+waypointOffscreenPadBottom	float	30
+waypointOffscreenPadLeft	float	103
+waypointOffscreenPadRight	float	0
+waypointOffscreenPadTop	float	0
+waypointOffscreenPointerDistance	float	30
+waypointOffscreenPointerHeight	float	12
+waypointOffscreenPointerWidth	float	25
+waypointOffscreenRoundedCorners	bool	1
+waypointOffscreenScaleLength	float	500
+waypointOffscreenScaleSmallest	float	1
+waypointPlayerOffsetCrouch	float	56
+waypointPlayerOffsetProne	float	30
+waypointPlayerOffsetStand	float	66
+waypointTweakY	float	-17
+weap_offhand_select	other	
+weap_sniper_breathgasp	other	
+weap_sniper_breathin	other	
+weap_sniper_breathout	other	
+weap_sniper_heartbeat	other	
+weapon_change	other	
+weapon_dropped	other	
+weapon_fired	other	
+weapon_switch_started	other	
+weapon_taken	other	
+white	other	7
+whizby	other	
+wideScreen	bool	1
+winvoice_loopback	bool	0
+winvoice_mic_mute	bool	
+winvoice_mic_reclevel	float	65535
+winvoice_mic_scaler	float	1
+winvoice_save_voice	bool	0
+worldspawn	other	
+xblive_hostingprivateparty	bool	0
+xblive_loggedin	bool	0
+xblive_playEvenIfDown	bool	0
+xblive_privatematch	bool	0
+xblive_privatepartyclient	bool	0
+xblive_rankedmatch	bool	0

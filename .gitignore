@@ -1,0 +1,25 @@
+# Build outputs, test data and user settings
+.dotnet/
+bin/
+obj/
+dist/
+packages/
+fixtures/
+test-output/
+test-results.txt
+/view-*.png
+*.user
+*.suo
+*.log
+*.exe
+*.dll
+*.pdb
+*.zip
+*.bak
+*.cfg
+*.mw2control.*
+profiles*.json
+.vs/
+.vscode/
+.idea/
+__pycache__/

@@ -1,0 +1,73 @@
+# MW2 Control
+
+**Personal display profiles and a settings editor for Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam.**
+
+[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/latest) · [Feature guide](docs/FEATURES.md) · [Release notes](CHANGELOG.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
+
+Choose a frame limit, adjust the field of view, switch the scoreboard between bars and milliseconds, or keep a separate profile for recording. The settings editor also works with live features switched off.
+
+![MW2 Control performance tab with a 240 FPS cap, 80 degree FOV and numeric ping selected](docs/performance.png)
+
+*Screenshots use sample settings and simulated readback. An FPS cap is a target. The game may render fewer frames.*
+
+## Quick start
+
+1. Download `MW2-Control-v1.1.0-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
+2. Extract the ZIP to a folder you intend to keep. Run **MW2Control.exe** as your normal Windows user. The standalone build includes the Windows .NET runtime.
+3. Open **Settings**. MW2 Control searches Steam libraries. If it cannot find your copy, use **Browse** to select `iw4mp.exe`. Run Multiplayer once through Steam to create the game's settings file.
+4. Choose **Game settings** to edit saved options with MW2 closed, or choose **Performance** to prepare a display profile. Use **Save profile** to store your changes locally.
+5. If you want automatic live changes, read the warning below and choose **Enable live**. To have the app ready when you launch MW2 from Steam, turn on **Settings → Watch for MW2 at Windows sign-in**. Closing the window leaves a tray icon by default.
+
+> [!WARNING]
+> Live mode changes display settings in the running game process. New installations start with live changes off. There is no guarantee of anti-cheat compatibility. Review [Valve’s VAC guidance](https://help.steampowered.com/en/faqs/view/571A-97DA-70E9-FF74) and the rules of the server you play on. If you are unsure, leave live mode off and exit the program before playing on a protected server. This project is independent of Valve, Activision and Infinity Ward.
+
+## What you can change
+
+| Area | Controls |
+| --- | --- |
+| Performance | Frame cap from 60 to 500 FPS, FOV, scale, minimum FOV, and a shortcut to match the saved refresh rate |
+| HUD & ping | **Auto / Bars / Numbers**, bar count and interval, network graph, FPS counter, crosshair, teammate names, damage direction, hints and safe area |
+| Visuals | Glow, distortion, depth of field, fog, film effects, lighting, reflections, impact marks, casings and texture detail |
+| Game settings | 16 saved mouse, audio, chat, feed and video options, plus recognized keyboard and mouse bindings |
+| Profiles | Four starter presets, up to eight named copies, JSON import/export, reset and per-setting release |
+| Console | Search the local catalog, inspect reference values, and edit supported display variables using typed commands |
+| Desktop | English and French, dark/light/system themes, notifications, tray controls and local activity history |
+
+![HUD and ping controls with numeric ping selected](docs/hud.png)
+
+### Show ping as a number
+
+In **Performance** or **HUD & ping**, select **Numbers**, then **Save & apply** with live mode enabled. **Bars** draws the game's graph. **Auto** releases both overrides. These choices only change how MW2 displays ping on your own scoreboard. They do not adjust network latency or matchmaking.
+
+### Save an input or audio change
+
+Close MW2. Open **Game settings**, adjust values, then select **Preview & save**. Review the exact changes before confirming. If you choose a key already assigned to another recognized action, the two actions swap. **Undo last save** is available while the file still matches what the editor wrote.
+
+![Example mouse, audio, chat and video settings](docs/game-settings.png)
+
+## Compatibility
+
+- Windows 10/11 x64 and Steam Multiplayer, app **10190**, tested executable from build **25374019**. Single-player, MW2 (2022), consoles, IW4x and other games are outside this release.
+- The app verifies the exact executable fingerprint, variable names and types. A new game update may require a compatibility update. Close other FPS or FOV utilities first.
+- **Profile verified** means the requested values were read back successfully. See [the feature guide](docs/FEATURES.md) for settings ranges, status messages, diagnostics and limitations.
+- The release is unsigned. Do not bypass Windows or anti-cheat protections to run it.
+
+## Build and test
+
+Use a Windows x64 machine with the .NET 8 SDK, Windows Desktop targeting pack and PowerShell 7. The first standalone build needs access to Microsoft's runtime packs through NuGet.
+
+```powershell
+git clone https://github.com/kannuhbiz/MW2-Control.git
+Set-Location MW2-Control
+pwsh -File .\build.ps1 -Test
+```
+
+The single-file executable is written to `dist\MW2Control.exe`. Add `-Small` for a framework-dependent build requiring the .NET 8 Desktop Runtime. The offline tests use fixtures and a fake display session. They do not start MW2, change live values, or edit your real game config.
+
+The optional `Install.ps1` copies the executable to a per-user location and creates a Start menu shortcut. The ZIP also works without running a script. See [updates and removal](docs/FEATURES.md#updates-and-removal).
+
+## Privacy and credits
+
+Profiles and recent activity stay on your PC. There is no analytics service or account requirement. Steam handles game launch. Do not attach personal configuration files, backups or private logs to public issues.
+
+The original code is released under the [MIT License](LICENSE). [Lindra Market](https://github.com/PierroD/Market) was a feature reference. [Anders Blomqvist’s MW2 FPS Unlocker](https://github.com/andersblomqvist/mw2-fps-unlocker) provided a cross-check for FPS and FOV compatibility. Its [MIT notice](NOTICE.txt) is included. The game, its trademarks and its assets belong to their respective owners.
