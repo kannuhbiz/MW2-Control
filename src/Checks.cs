@@ -27,9 +27,11 @@ internal static class Checks{
     public static int Diagnose(){
         var store=new Storage(Storage.Home);
         Directory.CreateDirectory(Storage.Home);
-        var report=new List<string>{"MW2 Control 1.2  •  read-only display check"};
+        var report=new List<string>{"MW2 Control 1.3  •  read-only display check"};
         try{
-            Game.Find(store.Load().GamePath);
+            var prefs=store.Load();
+            Game.Find(prefs.GamePath);
+            report.Add($"Overlay profile: FPS {prefs.Selected.Frames}, network {prefs.Selected.Network}, minimal {prefs.Overlay.Minimal}");
             if(!Game.Verified(Game.Executable)){report.Add("Unsupported game or location");return 2;}
             report.Add("Verified Steam build 25374019");
             if(File.Exists(Game.ConfigPath)){
@@ -42,12 +44,14 @@ internal static class Checks{
             using var view=new Iw4Display(running[0],true);
             int count=0;
             foreach(var d in Catalogue.All){
+                if(Profile.OverlayKey(d.Name))continue;
                 var raw=view.Read(d);
                 if(raw.HasValue) count++;
                 report.Add(d.Name+"  "+(raw.HasValue?d.Format(d.Unpack(raw.Value)):"unavailable"));
             }
-            report.Add($"Verified {count}/{Catalogue.All.Length} controls");
-            return count==Catalogue.All.Length?0:4;
+            int expected=Catalogue.All.Count(x=>!Profile.OverlayKey(x.Name));
+            report.Add($"Verified {count}/{expected} native controls");
+            return count==expected?0:4;
         }catch(Exception ex){report.Add(ex.GetType().Name);return 1;}
         finally{File.WriteAllLines(Path.Combine(Storage.Home,"diagnostics.txt"),report);}
     }
@@ -118,11 +122,14 @@ internal static class Checks{
             using(var icon=new System.Drawing.Icon(stream,32,32)){
                 Check(icon.Width==32,"tray icon available");
             }
+            OverlayChecks.Run(Check);
             copy.Selected.SetPing(2);
+            copy.Selected.Values["cg_drawFPS"]=1;
+            copy.Selected.Values["drawLagometer"]=1;
             watcher.Tick(copy);
             var shell=new Shell(copy,storage,_=>{},()=>{},()=>{}){SampleConfig=ReleaseChecks.Config};
-            for(int i=0;i<8;i++){
-                shell.PreviewTab(i);shell.State(watcher,false);
+            for(int i=0;i<9;i++){
+                shell.PreviewTab(i);shell.State(watcher,false,"Preview");
                 var root=(FrameworkElement)shell.Content;
                 var size=new Size(1000,705);
                 root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
@@ -132,10 +139,15 @@ internal static class Checks{
                 var save=new PngBitmapEncoder();save.Frames.Add(BitmapFrame.Create(image));
                 using var file=File.Create("view-"+i+".png");save.Save(file);
             }
-            Check(true,"eight WPF views rendered");
+            Check(true,"nine WPF views rendered");
+            var oldConfig=System.Text.Json.JsonSerializer.Deserialize<Preferences>(
+                """{"Active":2,"Enabled":true,"Confirmed":true,"Profiles":[{},{},{"Values":{"cg_drawFPS":1,"drawLagometer":1,"com_maxfps":333}},{}]}""")!;
+            oldConfig.Validate();
+            Check(oldConfig.Selected.Frames&&oldConfig.Selected.Network&&oldConfig.Overlay.Shortcut==8&&oldConfig.Selected.NativeCount==1,
+                "upgrade a v1.2 profile with both overlays enabled");
             copy.Theme=1;copy.French=true;
             shell.LoadSettings(copy);
-            for(int i=0;i<8;i++){
+            for(int i=0;i<9;i++){
                 shell.PreviewTab(i);shell.State(watcher,false);
                 var ui=(FrameworkElement)shell.Content;
                 ui.Measure(new Size(880,590));ui.Arrange(new Rect(0,0,880,590));ui.UpdateLayout();

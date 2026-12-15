@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.3.0 · Performance overlay
+
+- Replaced the old FPS and network switches with a separate click-through panel. Existing profiles carry over automatically.
+- Added measured FPS, 1% lows, average frame time, scoreboard ping, jitter, rolling graphs and a compact FPS-only view.
+- Choose size, opacity, accent color, corner and margin. The show/hide shortcut defaults to Ctrl+Shift+F8.
+- Added a read-only overlay diagnostic, engine counter fallback, stale-data handling and tests for measurement, profile compatibility and window behavior.
+- Borderless or windowed mode is recommended. Network values require a live match. The graph does not infer packet loss or alter matchmaking.
+
 ## 1.2.0 · Borderless window mode
 
 - Choose Fullscreen, Borderless or Windowed in Game settings. A shortcut in Settings opens the same selector.

@@ -75,7 +75,7 @@ internal sealed partial class Shell : Window {
     }
     void Changed(){dirty=true;footer.Text=T("Unsaved changes","Modifications non enregistrées");footer.Foreground=gold;}
     string[] Profiles=>[T("Clear 240","Net 240"),T("Balanced 144","Équilibre 144"),T("333 FPS","333 IPS"),T("Stock","Origine"),..draft.Profiles.Skip(4).Select(p=>p.Name)];
-    string[] Tabs=>[T("Performance","Performance"),T("Visuals","Affichage"),T("Console","Console"),T("Activity","Historique"),T("Settings","Préférences"),T("Game settings","Options du jeu"),T("Profiles","Profils"),T("HUD & ping","Interface et ping")];
+    string[] Tabs=>[T("Performance","Performance"),T("Visuals","Affichage"),T("Console","Console"),T("Activity","Historique"),T("Settings","Préférences"),T("Game settings","Options du jeu"),T("Profiles","Profils"),T("HUD & ping","Interface et ping"),T("Overlay","Superposition")];
     public Shell(Preferences settings,Storage home,Action<Preferences> commit,Action launch,Action exit){
         store=home;save=commit;play=launch;quit=exit;
         Title="MW2 Control   /   Multiplayer (2009)";
@@ -114,7 +114,8 @@ internal sealed partial class Shell : Window {
         string[] frs=["En pause","En attente de MW2","Autre outil actif","Plusieurs jeux actifs","Version inconnue","Jeu inaccessible","Chargement","À vérifier","Profil vérifié","Valeurs du jeu"];
         return (fr?frs:en)[(int)phase];
     }
-    public void State(Monitor m,bool fault){
+    public void State(Monitor m,bool fault,string overlayStatus="Off"){
+        if(overlayState!=null)overlayState.Text=overlayStatus;
         status.Text=PhaseLabel(m.State,draft.French);
         led.Foreground=m.State is Phase.Applied or Phase.Default?Hex(light?"157955":"66DDA7"):m.State is Phase.Waiting or Phase.Off?mute:gold;
         info.Text=fault?T("Profile file unreadable. Reset or import.","Fichier illisible. Réinitialisez le profil."):m.State switch{
@@ -141,14 +142,14 @@ internal sealed partial class Shell : Window {
         var logo=new Image{Source=Icon,Width=37,Height=37,Margin=M(2,0,10)};
         menu.Children.Add(Join(true,logo,Join(false,Txt("MW2",19,ink,true),Txt("C O N T R O L",10,mute,true))));
         menu.Children.Add(Txt(T("GAME OPTIONS","OPTIONS DU JEU"),10.5,mute,true,M(9,21,0,9)));
-        string[] glyphs=["\uE9D9","\uE7F4","\uE756","\uE81C","\uE713","\uE9E9","\uE8F1","\uE701"];
-        foreach(int i in new[]{0,7,1,5,6,2,3,4}){
+        string[] glyphs=["\uE9D9","\uE7F4","\uE756","\uE81C","\uE713","\uE9E9","\uE8F1","\uE701","\uE7C1"];
+        foreach(int i in new[]{0,8,7,1,5,6,2,3,4}){
             int page=i;var btn=Btn(Tabs[i],()=>Navigate(page),false,i==tab);
             var glyph=Txt(glyphs[i],16,i==tab?gold:mute,false,M(0,0,12));glyph.FontFamily=new("Segoe MDL2 Assets");
             btn.Content=Join(true,glyph,Txt(Tabs[i],14,i==tab?gold:mute,true));
             AutomationProperties.SetName(btn,Tabs[i]);btn.Background=i==tab?flat:Brushes.Transparent;
-            btn.Padding=new(11,8,5,8);btn.HorizontalContentAlignment=HorizontalAlignment.Left;
-            btn.Margin=M(0,0,0,3);menu.Children.Add(btn);
+            btn.Padding=new(11,7,5,7);btn.HorizontalContentAlignment=HorizontalAlignment.Left;
+            btn.Margin=M(0,0,0,1);menu.Children.Add(btn);
         }
         var sidefoot=Join(false,Txt("MW2   /   2009",11,gold,true,M(0,0,0,6)),Txt(T("Multiplayer","Multijoueur"),15,ink,true),
             Txt("Steam  ·  x64",12,mute,false,M(0,3,0,18)),Join(true,led=Txt("●",11,mute,false,M(0,0,7)),status=Txt(T("Checking…","Vérification…"),12,ink,true)),info=Txt("",11.5,mute,false,M(0,3)));
@@ -165,7 +166,7 @@ internal sealed partial class Shell : Window {
         var bottom=Split(1,footer=Txt(dirty?T("Unsaved changes","Modifications non enregistrées"):T("Saved locally","Enregistré localement")+"  ·  "+Profiles[draft.Active],13,dirty?gold:mute),footerBtns,12);
         if(tab!=5){bottom.Margin=M(0,18);DockPanel.SetDock(bottom,Dock.Bottom);main.Children.Add(bottom);}
         var pagebody=Stack();
-        if(tab<=2 || tab==7){
+        if(tab<=2 || tab==7 || tab==8){
             var choices=new UniformGrid{Rows=1,Columns=5,Margin=M(0,0,0,17)};
             for(int i=0;i<4;i++){
                 int index=i;
@@ -183,7 +184,8 @@ internal sealed partial class Shell : Window {
             choices.Children.Add(mine);
             pagebody.Children.Add(choices);
         }
-        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(main),6=>ProfilePage(),7=>Visuals(true),_=>Settings()});
+        overlayState=null;
+        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(main),6=>ProfilePage(),7=>Visuals(true),8=>OverlayEditor(),_=>Settings()});
         main.Children.Add(new ScrollViewer{Content=pagebody,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         var layout=Split(-1,side,main);layout.Background=bg;Content=layout;
     }
@@ -259,6 +261,11 @@ internal sealed partial class Shell : Window {
         var grid=new UniformGrid{Columns=2,Margin=M(0,0,-4)};
         var profile=draft.Selected;
         foreach(var d in hud?Catalogue.All.Skip(18).Prepend(Catalogue.Controls["cg_drawFPS"]):Catalogue.All.Skip(4).Take(12)){
+            if(Profile.OverlayKey(d.Name)){
+                var quick=Box(Split(1,Join(false,Txt(T(d.En,d.Fr),13,ink,true),Txt(T("Overlay","Superposition"),11,mute)),
+                    Btn(profile.Values.GetValueOrDefault(d.Name)==1?T("On  ›","Oui  ›"):T("Off  ›","Non  ›"),()=>Navigate(8),false,profile.Values.GetValueOrDefault(d.Name)==1),6),panel,9,8);
+                quick.Margin=M(0,0,9,7);grid.Children.Add(quick);continue;
+            }
             if(d.Kind is Kind.Float or Kind.Integer){
                 var valBox=Field(profile.Get(d.Name,""));valBox.Width=63;valBox.TextAlignment=TextAlignment.Center;
                 AutomationProperties.SetName(valBox,T(d.En,d.Fr));
@@ -397,7 +404,7 @@ internal sealed partial class Shell : Window {
             draft.Profiles[draft.Active]=p;dirty=true;Build();
         }),export));
         Row(T("Background service","Application en arrière-plan"),Btn(T("Exit and restore","Quitter et rétablir"),quit));
-        list.Children.Add(Txt(T("MW2 Control 1.2   ·   Steam build 25374019   ·   Local only","MW2 Control 1.2   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
+        list.Children.Add(Txt(T("MW2 Control 1.3   ·   Steam build 25374019   ·   Local only","MW2 Control 1.3   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
         return list;
     }
     internal void PreviewTab(int i){tab=i;Build();}

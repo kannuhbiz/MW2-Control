@@ -34,6 +34,7 @@ internal class Program : Application {
     readonly Storage store=new(Storage.Home);
     Preferences prefs=new();
     Monitor monitor=null!;
+    OverlayRunner overlay=null!;
     Forms.NotifyIcon icon=null!;
     Shell? shell;
     DispatcherTimer tick=null!;
@@ -46,6 +47,7 @@ internal class Program : Application {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
         if(args.SequenceEqual(["--test"]))return Checks.Run();
         if(args.SequenceEqual(["--diagnose"]))return Checks.Diagnose();
+        if(args.SequenceEqual(["--check-overlay"]))return OverlayCheck.Run();
         using var mutex=new Mutex(true,Unique,out bool first);
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,Unique+".show");
         if(!first){if(!args.Contains("--watch"))signal.Set();return 0;}
@@ -66,6 +68,7 @@ internal class Program : Application {
         catch(Exception){configFault=true;prefs=new Preferences{Enabled=false};store.Record("Settings unreadable. Application is paused.");}
         Game.Find(prefs.GamePath);
         monitor=new Monitor(store);
+        overlay=new OverlayRunner(store);
         using var resource=GetResourceStream(new Uri("pack://application:,,,/Mark.ico"))!.Stream;
         icon=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(resource,32,32),Text="MW2 Control",Visible=true};
         icon.MouseClick+=(_,m)=>{if(m.Button==Forms.MouseButtons.Left)ShowPanel();};
@@ -122,24 +125,25 @@ internal class Program : Application {
         shell.Show();
         if(shell.WindowState==WindowState.Minimized)shell.WindowState=WindowState.Normal;
         shell.Activate();
-        shell.State(monitor,configFault);
+        shell.State(monitor,configFault,overlay.Status);
     }
     void Refresh(){
         var old=monitor.State;
         monitor.Tick(prefs);
+        overlay.Configure(monitor.AttachedPid,prefs);
         var label=Shell.PhaseLabel(monitor.State,prefs.French);
         icon.Text="MW2 Control • "+label;
         tick.Interval=TimeSpan.FromMilliseconds(monitor.State is Phase.Applied or Phase.Loading or Phase.Partial ? 550:2000);
         if(old!=monitor.State && prefs.Notify && shell?.IsVisible!=true && monitor.State is Phase.Applied or Phase.Conflict or Phase.Unsupported or Phase.Partial or Phase.Access)
             icon.ShowBalloonTip(3200,"MW2 Control",label+"   "+monitor.Verification,Forms.ToolTipIcon.Info);
-        if(shell?.IsVisible==true)shell.State(monitor,configFault);
+        if(shell?.IsVisible==true)shell.State(monitor,configFault,overlay.Status);
     }
     void Quit(){
         if(ending)return;
-        ending=true;tick.Stop();monitor.Dispose();icon.Visible=false;icon.Dispose();Shutdown();
+        ending=true;tick.Stop();overlay.Dispose();monitor.Dispose();icon.Visible=false;icon.Dispose();Shutdown();
     }
     protected override void OnExit(ExitEventArgs e){
-        if(!ending){monitor?.Dispose();icon?.Dispose();}
+        if(!ending){overlay?.Dispose();monitor?.Dispose();icon?.Dispose();}
         base.OnExit(e);
     }
 }

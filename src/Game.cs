@@ -47,7 +47,7 @@ internal interface IDisplay : IDisposable {
 
 // Fixed build, exact Steam path, typed local display variables only. No editable addresses,
 // remote commands, executable patches, debug rights, or alterations to game files.
-internal sealed class Iw4Display : IDisplay {
+internal sealed partial class Iw4Display : IDisplay {
     [DllImport("kernel32.dll",SetLastError=true)]
     static extern SafeProcessHandle OpenProcess(uint access,bool inherit,int pid);
     [DllImport("kernel32.dll",SetLastError=true)]
@@ -106,7 +106,7 @@ internal sealed class Iw4Display : IDisplay {
         bound[d.Name]=x.Value.Address;return x.Value.Bits;
     }
     public bool Change(Setting d,int expected,int value){
-        if(readOnly)return false;
+        if(readOnly||Profile.OverlayKey(d.Name))return false;
         var x=Locate(d);
         if(!x.HasValue || x.Value.Bits!=expected || !bound.TryGetValue(d.Name,out var boundAt) || x.Value.Address!=boundAt)return false;
         var bytes=BitConverter.GetBytes(value);
@@ -130,6 +130,7 @@ internal sealed class Session(IDisplay display) : IDisposable {
         bool wantsPing=p.Values.ContainsKey(Profile.Graph);
         bool pingReady=!wantsPing || (display.Read(Catalogue.Controls[Profile.Graph])!=null && display.Read(Catalogue.Controls[Profile.Text])!=null);
         foreach(var d in Catalogue.All.OrderBy(d=>(d.Name is Profile.Graph or Profile.Text)&&p.Values.GetValueOrDefault(d.Name)==1?-1:0)){
+            if(Profile.OverlayKey(d.Name))continue;
             if(!pingReady && d.Name is Profile.Graph or Profile.Text){skipped++;continue;}
             bool on=p.Values.TryGetValue(d.Name,out var v);
             var now=display.Read(d);
@@ -186,6 +187,7 @@ internal sealed class Monitor : IDisposable {
     Session? session;
     DateTime retry,connected;
     public Phase State {get;private set;}=Phase.Off;
+    public int AttachedPid=>session?.Alive==true ? id : 0;
     public string Verification {get;private set;}="";
     public Dictionary<string,string> Observed=>session?.Observed??new();
     public Monitor(Storage log,Func<int[]>? processes=null,Func<int,IDisplay>? attach=null,Func<bool>? other=null){
@@ -214,7 +216,7 @@ internal sealed class Monitor : IDisposable {
             }
             var p=prefs.Selected;
             bool ok=session.Apply(p);
-            string result=$"{session.Matched} / {p.Values.Count}";
+            string result=$"{session.Matched} / {p.NativeCount}";
             Show(ok?(p.Values.Count==0?Phase.Default:Phase.Applied):
                 ((DateTime.UtcNow-connected).TotalSeconds<15?Phase.Loading:Phase.Partial),result);
         } catch(InvalidDataException){Show(Phase.Unsupported);}

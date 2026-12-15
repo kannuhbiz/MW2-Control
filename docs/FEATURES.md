@@ -15,6 +15,26 @@ Use **Profiles → Duplicate** before experimenting to keep a named copy. Select
 
 **Settings → Export** saves just the selected display profile. Import replaces the current slot in the editor. Use a duplicate if you want to keep the current slot. Files are limited to 64 KiB. Unknown options, invalid ranges and conflicting ping values are rejected. Check a profile's name before sharing it.
 
+## Performance overlay
+
+The panel is a separate transparent, click-through window. It follows the active MW2 client area and hides when another app has focus. Use **Borderless** or **Windowed**. An exclusive fullscreen game can bypass desktop composition. In **Overlay**, turn on **FPS counter** or **Network** and choose **Save & apply**. Live mode is required. The switches are saved with the active profile. Older profiles keep their existing preferences.
+
+![Overlay editor with example readings](overlay-editor.png)
+
+Choose any corner, 60–200% size, 15–100% opacity, an edge inset and an accent color. These layout preferences are local to the device. **FPS only** shows a small counter. **Ctrl+Shift+F8** toggles visibility while the game has focus. Choose another key or disable the shortcut if it conflicts with other software.
+
+| Reading | Meaning |
+| --- | --- |
+| FPS | Average rate of game frame presentations over the most recent second. On systems where Windows tracing is unavailable, the app estimates FPS from the game loop counter. |
+| 1% low | Reciprocal of the mean of the slowest 1% of frame intervals retained over the last five seconds, once at least 100 intervals are available. Requires presentation timing. |
+| Frame ms | Mean frame interval in milliseconds. The upper graph shows the recent history of this measurement. |
+| Ping | Local player's scoreboard reading in milliseconds while game snapshots are updating. Unknown, stale or placeholder values appear as a dash. |
+| Jitter | Mean absolute change between consecutive sampled scoreboard readings over up to ten seconds. Game-side smoothing can hide short spikes. |
+
+The lower graph shows recent ping. Each plot is independently scaled. A gap means data was unavailable. No packet-loss estimate is inferred from missed updates. The opacity slider affects this panel only. MW2's host-created teammate skulls have no verified separate client-side opacity setting.
+
+The app uses [Microsoft TraceEvent](https://github.com/microsoft/perfview) to collect transient Windows D3D9 or DXGI presentation timings for the selected game process. It does not capture screenshots or packets, inject graphics code, or write event trace files. **Activity** records source and visibility transitions. The `Engine` source indicates the fallback. Use `MW2Control.exe --check-overlay` with Multiplayer running to write a short local summary in `%LOCALAPPDATA%\MW2Control\overlay-check.txt`.
+
 ## HUD and ping
 
 MW2 Control uses the game's own scoreboard presentation options. **Bars** enables the graph and disables numeric text. **Numbers** does the reverse. **Auto** returns control to the game. The setting is part of the active profile. Per-bar intervals and bar count only have a visible effect with the graph. The network graph and FPS counter can be changed separately. Safe area fields accept 0.8–1.0.
@@ -65,7 +85,7 @@ The console changes the selected profile. Use **Save & apply** to commit. It acc
 - **Unknown game build** means the executable location or fingerprint did not match. Use the supported build and check for a new release after a Steam update.
 - **Other unlocker open** or **Multiple MW2 games** pauses the watcher until the conflict is resolved. Close competing tools before using this one.
 - **Check settings** indicates one or more variables could not be read back. Try releasing the setting. The game may restrict some options in specific states.
-- **Profile verified** shows how many requested values were confirmed. It cannot measure rendered FPS, server tick rate, or actual network quality.
+- **Profile verified** counts confirmed native display variables. The external overlay has separate visibility and timing status in **Activity**.
 
 The supported `iw4mp.exe` SHA-256 is `926f8a47959f2b24420898d07f599883e0866050d42d5289f94eef546a4a3492`. For a local read-only check run `MW2Control.exe --diagnose` from the extracted folder. The report is written to `%LOCALAPPDATA%\MW2Control\diagnostics.txt`. This mode does not launch MW2 or apply any changes.
 

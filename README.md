@@ -12,7 +12,7 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 
 ## Quick start
 
-1. Download `MW2-Control-v1.2.0-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
+1. Download `MW2-Control-v1.3.0-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
 2. Extract the ZIP to a folder you intend to keep. Run **MW2Control.exe** as your normal Windows user. The standalone build includes the Windows .NET runtime.
 3. Open **Settings**. MW2 Control searches Steam libraries. If it cannot find your copy, use **Browse** to select `iw4mp.exe`. Run Multiplayer once through Steam to create the game's settings file.
 4. Choose **Game settings** to edit saved options with MW2 closed, or choose **Performance** to prepare a display profile. Use **Save profile** to store your changes locally.
@@ -26,6 +26,7 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 | Area | Controls |
 | --- | --- |
 | Performance | Frame cap from 60 to 500 FPS, FOV, scale, minimum FOV, and a shortcut to match the saved refresh rate |
+| Overlay | Measured FPS, 1% low, frame time, scoreboard ping, jitter, two graphs and an FPS-only view |
 | HUD & ping | **Auto / Bars / Numbers**, bar count and interval, network graph, FPS counter, crosshair, teammate names, damage direction, hints and safe area |
 | Visuals | Glow, distortion, depth of field, fog, film effects, lighting, reflections, impact marks, casings and texture detail |
 | Game settings | Fullscreen, Borderless and Windowed modes, 16 other saved options, and recognized keyboard and mouse bindings |
@@ -34,6 +35,14 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 | Desktop | English and French, dark/light/system themes, notifications, tray controls and local activity history |
 
 ![HUD and ping controls with numeric ping selected](docs/hud.png)
+
+### Show the performance overlay
+
+Use **Borderless** or **Windowed** in Game settings. Open **Overlay** and choose **FPS counter**, **Network**, or both. Enable live mode if you accept the risk described above, then choose **Save & apply**. Bring MW2 to the foreground. Press **Ctrl+Shift+F8** to hide or show the panel while playing. The shortcut, corner, size, accent, opacity and distance from the screen edge are customizable.
+
+![MW2 Control performance panel with example measurements](docs/overlay.png)
+
+The preview uses sample values. See [how the metrics are calculated](docs/FEATURES.md#performance-overlay). Exclusive fullscreen may cover the external window. The network graph needs an active match and fresh ping data.
 
 ### Show ping as a number
 

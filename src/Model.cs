@@ -81,6 +81,11 @@ internal sealed class Profile {
     public string Name {get;set;}="";
     public Dictionary<string,double> Values {get;set;}=new();
     public Profile Copy()=>new(){Values=new(Values),Name=Name};
+    // Preserve legacy profiles while drawing these two indicators in our own window.
+    public static bool OverlayKey(string key)=>key is "cg_drawFPS" or "drawLagometer";
+    [System.Text.Json.Serialization.JsonIgnore] public bool Frames=>Values.GetValueOrDefault("cg_drawFPS")==1;
+    [System.Text.Json.Serialization.JsonIgnore] public bool Network=>Values.GetValueOrDefault("drawLagometer")==1;
+    [System.Text.Json.Serialization.JsonIgnore] public int NativeCount=>Values.Keys.Count(k=>!OverlayKey(k));
     public static Profile Preset(int ix){
         Profile p=new();
         if(ix==3) return p;
@@ -103,6 +108,7 @@ internal sealed class Profile {
 }
 
 internal sealed class Preferences {
+    public OverlayOptions Overlay {get;set;}=new();
     public bool French {get;set;}
     public int Theme {get;set;}
     public bool Tray {get;set;}=true;
@@ -114,6 +120,7 @@ internal sealed class Preferences {
     public Profile[] Profiles {get;set;}=[Profile.Preset(0),Profile.Preset(1),Profile.Preset(2),Profile.Preset(3)];
     [System.Text.Json.Serialization.JsonIgnore] public Profile Selected=>Profiles[Active];
     public void Validate(){
+        (Overlay??throw new InvalidDataException()).Validate();
         if(GamePath==null || (GamePath.Length>0 && !SteamInstall.IsLocalGame(GamePath))) throw new InvalidDataException("Invalid game path.");
         if(Profiles is not {Length:>=4 and <=12} || Active<0 || Active>=Profiles.Length || Theme is <0 or >2) throw new InvalidDataException();
         foreach(var p in Profiles) (p??throw new InvalidDataException()).Validate();
