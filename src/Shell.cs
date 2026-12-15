@@ -404,7 +404,7 @@ internal sealed partial class Shell : Window {
             draft.Profiles[draft.Active]=p;dirty=true;Build();
         }),export));
         Row(T("Background service","Application en arrière-plan"),Btn(T("Exit and restore","Quitter et rétablir"),quit));
-        list.Children.Add(Txt(T("MW2 Control 1.3   ·   Steam build 25374019   ·   Local only","MW2 Control 1.3   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
+        list.Children.Add(Txt(T("MW2 Control 1.3.1   ·   Steam build 25374019   ·   Local only","MW2 Control 1.3.1   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
         return list;
     }
     internal void PreviewTab(int i){tab=i;Build();}

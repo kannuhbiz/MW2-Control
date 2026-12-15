@@ -1,9 +1,18 @@
 namespace MW2Control;
 
-internal sealed class OverlayOptions {
+internal sealed class OverlayOptions : System.Text.Json.Serialization.IJsonOnDeserialized {
     public int Corner {get;set;}=1;
     public int Scale {get;set;}=100;
     public int Opacity {get;set;}=85;
+    int? backgroundOpacity;
+    public int BackgroundOpacity {get=>backgroundOpacity??85;set=>backgroundOpacity=value;}
+    public int? LastBackgroundOpacity {get;set;}
+    public void AdjustBackground(int value){
+        if(value==0&&BackgroundOpacity>0)LastBackgroundOpacity=BackgroundOpacity;
+        BackgroundOpacity=value;
+    }
+    // Older profiles used a single percentage for both layers.
+    void System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()=>backgroundOpacity??=Opacity;
     public int Color {get;set;}
     public int Shortcut {get;set;}=8;
     public int Inset {get;set;}=24;
@@ -14,7 +23,8 @@ internal sealed class OverlayOptions {
     public bool FramePlot {get;set;}=true;
     public bool NetPlot {get;set;}=true;
     public void Validate(){
-        if(Corner is <0 or >3||Scale is <60 or >200||Opacity is <15 or >100||
+        if(Corner is <0 or >3||Scale is <60 or >200||Opacity is <15 or >100||BackgroundOpacity is <0 or >100||
+           LastBackgroundOpacity is <1 or >100||
            Color is <0 or >4||Inset is <0 or >200||Shortcut is not (0 or 6 or 7 or 8 or 9 or 10 or 11))
             throw new InvalidDataException("Invalid overlay preferences.");
     }

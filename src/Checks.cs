@@ -27,11 +27,12 @@ internal static class Checks{
     public static int Diagnose(){
         var store=new Storage(Storage.Home);
         Directory.CreateDirectory(Storage.Home);
-        var report=new List<string>{"MW2 Control 1.3  •  read-only display check"};
+        var report=new List<string>{"MW2 Control 1.3.1  •  read-only display check"};
         try{
             var prefs=store.Load();
             Game.Find(prefs.GamePath);
             report.Add($"Overlay profile: FPS {prefs.Selected.Frames}, network {prefs.Selected.Network}, minimal {prefs.Overlay.Minimal}");
+            report.Add($"Overlay layout: background {prefs.Overlay.BackgroundOpacity}%, content {prefs.Overlay.Opacity}%, size {prefs.Overlay.Scale}%, distance {prefs.Overlay.Inset} px");
             if(!Game.Verified(Game.Executable)){report.Add("Unsupported game or location");return 2;}
             report.Add("Verified Steam build 25374019");
             if(File.Exists(Game.ConfigPath)){
@@ -134,6 +135,7 @@ internal static class Checks{
                 var size=new Size(1000,705);
                 root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
                 if(i==5){CheckModePicker(root,Check);root.UpdateLayout();}
+                if(i==8)OverlayChecks.Editor(root,Check);
                 var image=new RenderTargetBitmap(1000,705,96,96,PixelFormats.Pbgra32);
                 image.Render(root);
                 var save=new PngBitmapEncoder();save.Frames.Add(BitmapFrame.Create(image));
@@ -152,6 +154,7 @@ internal static class Checks{
                 var ui=(FrameworkElement)shell.Content;
                 ui.Measure(new Size(880,590));ui.Arrange(new Rect(0,0,880,590));ui.UpdateLayout();
                 if(i==5)CheckModePicker(ui,Check,true);
+                if(i==8)OverlayChecks.Editor(ui,Check);
             }
             Check(true,"French and light theme");
             return 0;

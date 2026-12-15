@@ -21,7 +21,15 @@ The panel is a separate transparent, click-through window. It follows the active
 
 ![Overlay editor with example readings](overlay-editor.png)
 
-Choose any corner, 60–200% size, 15–100% opacity, an edge inset and an accent color. These layout preferences are local to the device. **FPS only** shows a small counter. **Ctrl+Shift+F8** toggles visibility while the game has focus. Choose another key or disable the shortcut if it conflicts with other software.
+Choose a corner, size (60–200%) and accent color. These layout preferences are local to the device. **FPS only** shows a small counter. **Ctrl+Shift+F8** toggles visibility while the game has focus. Choose another key or disable the shortcut if it conflicts with other software.
+
+| Layout control | Effect |
+| --- | --- |
+| Background opacity | Set 0–100%. **Clear** hides the fill, outline, accent stripe, graph guides and divider. **Restore** returns to the last nonzero value. |
+| Text & graph opacity | Set 15–100% independently. For the brightest text over gameplay, try 100% with a clear background. |
+| Distance from edge | Set 0–200 logical pixels from both edges of the selected corner. At the top right, increasing the value moves the panel left and down. Windows display scaling applies. |
+
+The scaled preview follows the sliders and corner selection. Use **Save & apply** and return to the game to see the new placement. MW2 Control keeps the overlay within the game window. Existing v1.3.0 profiles initially use their old opacity for both layers.
 
 | Reading | Meaning |
 | --- | --- |
@@ -31,7 +39,7 @@ Choose any corner, 60–200% size, 15–100% opacity, an edge inset and an accen
 | Ping | Local player's scoreboard reading in milliseconds while game snapshots are updating. Unknown, stale or placeholder values appear as a dash. |
 | Jitter | Mean absolute change between consecutive sampled scoreboard readings over up to ten seconds. Game-side smoothing can hide short spikes. |
 
-The lower graph shows recent ping. Each plot is independently scaled. A gap means data was unavailable. No packet-loss estimate is inferred from missed updates. The opacity slider affects this panel only. MW2's host-created teammate skulls have no verified separate client-side opacity setting.
+The lower graph shows recent ping. Each plot is independently scaled. A gap means data was unavailable. No packet-loss estimate is inferred from missed updates. Both opacity sliders apply only to the overlay. MW2's host-created teammate skulls have no verified separate client-side opacity setting.
 
 The app uses [Microsoft TraceEvent](https://github.com/microsoft/perfview) to collect transient Windows D3D9 or DXGI presentation timings for the selected game process. It does not capture screenshots or packets, inject graphics code, or write event trace files. **Activity** records source and visibility transitions. The `Engine` source indicates the fallback. Use `MW2Control.exe --check-overlay` with Multiplayer running to write a short local summary in `%LOCALAPPDATA%\MW2Control\overlay-check.txt`.
 

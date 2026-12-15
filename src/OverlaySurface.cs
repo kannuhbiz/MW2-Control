@@ -17,16 +17,27 @@ internal sealed class OverlaySurface : FrameworkElement {
         int Blocks(bool on,bool graph)=>on?32+(graph?22:0):0;
         Width=options.Minimal&&fps?106:238;
         Height=options.Minimal&&fps?34:14+Blocks(frames,options.FramePlot)+Blocks(network,options.NetPlot)+(frames&&network?6:0);
-        Opacity=options.Opacity/100.0;
         InvalidateVisual();
     }
     protected override void OnRender(DrawingContext dc){
         base.OnRender(dc);
         var accent=BrushOf(Palette[style.Color]);
         var pale=BrushOf("#BCD0DD");var green=BrushOf("#58E0BD");
-        var frame=new Rect(.5,.5,Width-1,Height-1);
-        dc.DrawRoundedRectangle(BrushOf("#F608111A"),new Pen(BrushOf("#55627380"),1),frame,8,8);
-        dc.DrawRoundedRectangle(accent,null,new Rect(0,7,3,Height-14),1.5,1.5);
+        bool compact=style.Minimal&&frames;
+        double networkY=frames?44+(style.FramePlot?22:0):6;
+        if(style.BackgroundOpacity>0){
+            dc.PushOpacity(style.BackgroundOpacity/100d);
+            var frame=new Rect(.5,.5,Width-1,Height-1);
+            dc.DrawRoundedRectangle(BrushOf("#F608111A"),new Pen(BrushOf("#55627380"),1),frame,8,8);
+            dc.DrawRoundedRectangle(accent,null,new Rect(0,7,3,Height-14),1.5,1.5);
+            if(frames&&network)
+                dc.DrawLine(new Pen(BrushOf("#29363D"),1),new Point(12,networkY-4),new Point(225,networkY-4));
+            void Guide(double top)=>dc.DrawLine(new Pen(BrushOf("#354954"),.7),new Point(13,top+17),new Point(224,top+17));
+            if(frames&&!compact&&style.FramePlot)Guide(38);
+            if(network&&style.NetPlot)Guide(networkY+32);
+            dc.Pop();
+        }
+        dc.PushOpacity(style.Opacity/100d);
         void Print(string s,double x,double y,double size,Brush color,bool mono=false){
             var text=new FormattedText(s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
                 mono?Mono:Bold,size,color,VisualTreeHelper.GetDpi(this).PixelsPerDip);
@@ -36,7 +47,6 @@ internal sealed class OverlaySurface : FrameworkElement {
         void Graph(double?[] input,double top,Brush brush){
             const int x=13,w=211,h=17;
             var observed=input.OfType<double>().ToArray();
-            dc.DrawLine(new Pen(BrushOf("#354954"),.7),new Point(x,top+h),new Point(x+w,top+h));
             if(observed.Length==0)return;
             double min=Math.Max(0,observed.Min()*.82),max=Math.Max(min+1,observed.Max()*1.06);
             var plot=new StreamGeometry();
@@ -52,24 +62,21 @@ internal sealed class OverlaySurface : FrameworkElement {
             plot.Freeze();
             dc.DrawGeometry(null,new Pen(brush,1.4),plot);
         }
-        double y=style.Minimal&&frames?0:6;
+        double y=compact?0:6;
         if(frames){
             Print(N(value.Fps),12,y+1,20,accent);
             Print("FPS",65,y+11,11,pale);
-            if(style.Minimal)return;
-            if(style.Low){Print("1% LOW",110,y+1,9,pale);Print(N(value.Low),110,y+13,14,Brushes.White,true);}
-            if(style.Time){Print("FRAME ms",169,y+1,9,pale);Print(N(value.FrameMs,"0.00"),169,y+13,14,Brushes.White,true);}
-            y+=32;
-            if(style.FramePlot){Graph(value.FrameGraph,y,accent);y+=22;}
-        }
-        if(frames&&network){
-            dc.DrawLine(new Pen(BrushOf("#29363D"),1),new Point(12,y+2),new Point(225,y+2));y+=6;
+            if(!compact&&style.Low){Print("1% LOW",110,y+1,9,pale);Print(N(value.Low),110,y+13,14,Brushes.White,true);}
+            if(!compact&&style.Time){Print("FRAME ms",169,y+1,9,pale);Print(N(value.FrameMs,"0.00"),169,y+13,14,Brushes.White,true);}
+            if(!compact&&style.FramePlot)Graph(value.FrameGraph,38,accent);
         }
         if(network){
+            y=networkY;
             Print(N(value.Ping),12,y+1,20,green);Print("ms",54,y+10,12,pale);
             Print(value.Ping==null?"WAITING":"PING",90,y+9,11,pale);
             if(style.Jitter){Print("JITTER ms",169,y+1,9,pale);Print(N(value.Jitter,"0.0"),169,y+13,14,Brushes.White,true);}
             if(style.NetPlot)Graph(value.PingGraph,y+32,green);
         }
+        dc.Pop();
     }
 }

@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.3.1 · Transparent overlay and corner preview
+
+- Added a separate **Background opacity** slider and **Clear / Restore** button. At 0%, only the readings, labels and graph lines remain.
+- **Text & graph opacity** adjusts the foreground independently. Both layers inherit the previous opacity when upgrading.
+- Renamed **Edge inset** to **Distance from edge**. The scaled preview now follows the selected corner and moves when the slider changes.
+- Added pixel, placement, persistence and localized editor checks, including the compact FPS-only view.
+
 ## 1.3.0 · Performance overlay
 
 - Replaced the old FPS and network switches with a separate click-through panel. Existing profiles carry over automatically.

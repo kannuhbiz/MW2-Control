@@ -10,23 +10,39 @@ internal sealed partial class Shell {
     FrameworkElement OverlayEditor(){
         var o=draft.Overlay;
         var p=draft.Selected;
-        var demo=new OverlaySurface {HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+        var demo=new OverlaySurface();
+        AutomationProperties.SetAutomationId(demo,"panel-preview");
         var empty=Txt(T("Choose FPS or network below.","Choisissez IPS ou réseau."),13,mute);
         empty.HorizontalAlignment=HorizontalAlignment.Center;
-        var block=new Grid{Height=134};
-        block.Children.Add(demo);block.Children.Add(empty);
+        var block=new Grid{Height=184,Margin=M(0,9,0,0)};
+        var scene=new Canvas{ClipToBounds=true,Background=new LinearGradientBrush(
+            System.Windows.Media.Color.FromRgb(34,51,62),System.Windows.Media.Color.FromRgb(68,85,98),25)};
+        scene.Children.Add(demo);
+        block.Children.Add(scene);block.Children.Add(empty);
         var preview=Box(Join(false,Split(1,Txt(T("PREVIEW   /   SAMPLE DATA","APERÇU   /   EXEMPLE"),10.5,mute,true),
             overlayState=Txt("—",11,gold,true),8),block),Hex(light?"D5E1EC":"202E3A"),12);
         overlayState.MaxWidth=144;
         preview.Margin=M(0,0,0,10);
+        void Place(){
+            int w=(int)scene.ActualWidth,h=(int)scene.ActualHeight;
+            if(w<1||h<1||demo.Visibility!=Visibility.Visible)return;
+            // Reserve space for the entire slider travel. Four logical pixels in
+            // the game correspond to one pixel in the small corner preview.
+            double fit=Math.Min(Math.Max(1,w-50)/demo.Width,Math.Max(1,h-50)/demo.Height);
+            double scale=Math.Min(1.2,fit)*Math.Sqrt(o.Scale/200d);
+            demo.LayoutTransform=new ScaleTransform(scale,scale);
+            var (x,y)=OverlayWindow.Position(new OverlayWindow.Box{Right=w,Bottom=h},
+                (int)Math.Ceiling(demo.Width*scale),(int)Math.Ceiling(demo.Height*scale),o.Corner,(int)Math.Round(o.Inset/4d));
+            Canvas.SetLeft(demo,x);Canvas.SetTop(demo,y);
+        }
+        scene.SizeChanged+=(_,_)=>Place();
         void Paint(){
             bool on=p.Frames||p.Network;
             empty.Visibility=on?Visibility.Collapsed:Visibility.Visible;
             demo.Visibility=on?Visibility.Visible:Visibility.Collapsed;
             if(on){
                 demo.Present(Snapshot.Demo(),o,p.Frames,p.Network);
-                double scale=Math.Min(o.Scale/100d,Math.Min(320/demo.Width,130/demo.Height));
-                demo.LayoutTransform=new ScaleTransform(scale,scale);
+                Place();
             }
         }
         var panel=Stack();
@@ -75,23 +91,34 @@ internal sealed partial class Shell {
             ["Amber","Mint","Blue","Violet","White"],o.Color,i=>o.Color=i);
         Choices(T("Show / hide","Afficher / masquer"),[T("Disabled","Désactivé"),..Enumerable.Range(6,6).Select(i=>"Ctrl + Shift + F"+i)],
             o.Shortcut==0?0:o.Shortcut-5,i=>o.Shortcut=i==0?0:i+5);
-        void Slide(string title,int min,int max,int step,int start,string unit,Action<int> change){
+        Slider Slide(string title,int min,int max,int step,int start,string unit,Action<int> change,string id,Button? quick=null){
             var b=Txt(start+unit,12.5,gold,true);
             var s=new Slider{Minimum=min,Maximum=max,Value=start,TickFrequency=step,IsSnapToTickEnabled=true,
                 IsMoveToPointEnabled=true,Margin=M(0,2,0,7),Foreground=accent};
-            AutomationProperties.SetName(s,title);
+            AutomationProperties.SetName(s,title);AutomationProperties.SetAutomationId(s,id);
             s.ValueChanged+=(_,_)=>{int v=(int)s.Value;change(v);b.Text=v+unit;Changed();Paint();};
-            select.Children.Add(Split(1,Txt(title,12.5,ink,true),b));select.Children.Add(s);
+            select.Children.Add(Split(1,Txt(title,12.5,ink,true),quick==null?b:Join(true,quick,b)));select.Children.Add(s);
+            return s;
         }
-        Slide(T("Panel opacity","Opacité du panneau"),15,100,5,o.Opacity,"%",i=>o.Opacity=i);
-        Slide(T("Size","Taille"),60,200,5,o.Scale,"%",i=>o.Scale=i);
-        Slide(T("Edge inset","Marge"),0,200,4,o.Inset," px",i=>o.Inset=i);
-        select.Children.Add(Txt(T("The shortcut works while MW2 is in front. Use windowed or borderless mode.",
-            "Le raccourci fonctionne si MW2 est au premier plan. Utilisez le mode fenêtré ou sans bordure."),12,mute,false,M(0,6)));
+        string BackLabel()=>o.BackgroundOpacity>0?T("Clear","Masquer"):T("Restore","Rétablir");
+        var quick=Btn(BackLabel(),()=>{});quick.Padding=new(7,3,7,3);quick.MinHeight=24;
+        quick.Margin=M(0,0,10,0);quick.Foreground=gold;
+        AutomationProperties.SetAutomationId(quick,"toggle-background");
+        var background=Slide(T("Background opacity","Opacité du fond"),0,100,5,o.BackgroundOpacity,"%",v=>{
+            o.AdjustBackground(v);quick.Content=BackLabel();
+        },"background-opacity",quick);
+        quick.Click+=(_,_)=>background.Value=o.BackgroundOpacity>0?0:(o.LastBackgroundOpacity??o.Opacity);
+        Slide(T("Text & graph opacity","Opacité des données"),15,100,5,o.Opacity,"%",i=>o.Opacity=i,"content-opacity");
+        Slide(T("Size","Taille"),60,200,5,o.Scale,"%",i=>o.Scale=i,"overlay-size");
+        var distance=Slide(T("Distance from edge","Distance du bord"),0,200,4,o.Inset," px",i=>o.Inset=i,"edge-distance");
+        distance.ToolTip=T("Moves the overlay inward from both edges of the selected corner.",
+            "Éloigne le panneau des deux bords du coin choisi.");
+        select.Children.Add(Txt(T("0 px aligns with the corner. Increase the distance to move the overlay inward.",
+            "À 0 px, le panneau touche le coin. Augmentez la distance pour le décaler vers le centre."),12,mute,false,M(0,5)));
         Paint();
         panel.Children.Add(Split(.52,Join(false,preview,main),Box(select,this.panel,14),12));
-        panel.Children.Add(Txt(T("Enable live, then save. A dash means no reliable reading yet. Preview fits this window.",
-            "Activez le mode direct puis enregistrez. Un tiret indique une mesure indisponible."),12.5,mute,false,M(0,9)));
+        panel.Children.Add(Txt(T("Scaled preview. Save & apply updates the overlay when MW2 is in front.",
+            "Aperçu à échelle réduite. Enregistrez, puis revenez dans MW2 pour voir les changements."),12.5,mute,false,M(0,9)));
         return panel;
     }
 }
