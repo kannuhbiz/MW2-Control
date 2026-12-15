@@ -23,6 +23,14 @@ The app can show or hide the standard crosshair, dynamic crosshair behavior, tea
 
 ## Editing saved game options
 
+### Display mode
+
+Close MW2, then choose **Game settings → Display mode**. You can also open this page from **Settings → Display mode**. Select **Fullscreen**, **Borderless** or **Windowed** and choose **Preview & save**. The setting applies to the next launch, even with live mode off.
+
+Borderless uses the game's native `windowed (no border)` value. It preserves the current resolution, monitor, refresh rate and window position. If the window is smaller than the desktop, set the resolution to match your desktop in MW2. The app leaves an unrecognized, missing or duplicate display-mode entry untouched. Save graphics options in the game first to have MW2 generate a supported entry.
+
+### Other options
+
 Only the verified Steam installation's existing `players\config_mp.cfg` is eligible. Run Multiplayer once to create the file. Quit Multiplayer before applying changes.
 
 | Group | Available settings |

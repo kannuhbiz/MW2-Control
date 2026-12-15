@@ -126,7 +126,44 @@ internal sealed partial class Shell {
             "Les profils contiennent les réglages d’affichage. Les options du jeu sont enregistrées séparément."),12.5,mute));
         return rows;
     }
-    FrameworkElement OptionPage(){
+    FrameworkElement ModePicker(string? original,Dictionary<string,string> changes,Action update){
+        var caption=Txt(T("Display mode","Mode d’affichage"),15,ink,true);
+        if(original==null){
+            var missing=Box(Join(false,caption,Txt(T("A unique supported display mode was not found. Save the graphics options in MW2 first.",
+                "Mode d’affichage non reconnu. Enregistrez les options graphiques dans MW2."),12,mute,false,M(0,4))),panel,13);
+            missing.Margin=M(0,0,7,10);
+            return missing;
+        }
+        string saved=GameOptions.DisplayValue(original);
+        var group=new UniformGrid{Rows=1,Columns=3,VerticalAlignment=VerticalAlignment.Center};
+        var buttons=new Dictionary<string,Button>();
+        void SelectMode(string value){
+            if(value==saved)changes.Remove(GameOptions.DisplayKey);else changes[GameOptions.DisplayKey]=value;
+            foreach(var (key,b) in buttons){
+                bool selected=key==value;
+                b.Background=selected?accent:flat;
+                b.Foreground=selected?Hex("1B1913"):ink;
+                AutomationProperties.SetItemStatus(b,selected?T("Selected","Sélectionné"):"");
+            }
+            update();
+        }
+        foreach(var mode in GameOptions.DisplayModes){
+            var button=Btn(T(mode.En,mode.Fr),()=>SelectMode(mode.Value));
+            button.Padding=new(8,8,8,8);button.Margin=M(4);
+            button.ToolTip=mode.Value=="windowed (no border)"?
+                T("Uses MW2’s native borderless window. Match your desktop resolution in MW2 to fill the screen.",
+                  "Utilise le mode sans bordure de MW2. Utilisez la résolution du bureau pour remplir l’écran."):T(mode.En,mode.Fr);
+            AutomationProperties.SetAutomationId(button,"display-"+mode.En);
+            buttons.Add(mode.Value,button);
+            group.Children.Add(button);
+        }
+        SelectMode(saved);
+        var hint=Txt(T("Applies at next launch. Keeps resolution.","Au prochain lancement. Résolution conservée."),12,mute,false,M(0,3));
+        var box=Box(Split(.41,Join(false,caption,hint),group,8),panel,13);
+        box.Margin=M(0,0,7,11);
+        return box;
+    }
+    FrameworkElement OptionPage(DockPanel dock){
         optionsDirty=false;saveOptions=null;
         GameOptions config;
         try{
@@ -151,6 +188,7 @@ internal sealed partial class Shell {
                 T("No changes. The last save can be undone while the file is unchanged.","Aucun changement. La dernière sauvegarde peut être annulée.");
             summary.Foreground=optionsDirty?gold:mute;
         }
+        var picker=ModePicker(original.GetValueOrDefault(GameOptions.DisplayKey),changes,Update);
         foreach(var d in GameOptions.Fields){
             if(!original.TryGetValue(d.Key,out string? raw))continue;
             string label=T(d.En,d.Fr);
@@ -190,6 +228,14 @@ internal sealed partial class Shell {
             string preview=string.Join(Environment.NewLine,GameOptions.Fields.Where(d=>changes.ContainsKey(d.Key))
                 .Select(d=>T(d.En,d.Fr)+"    "+original[d.Key]+" → "+d.Parse(changes[d.Key]))
                 .Concat(remap.Select(k=>GameOptions.Actions[config.Bindings[k.Key]].Split('|')[draft.French?1:0]+"    "+k.Key+" → "+k.Value)));
+            if(changes.TryGetValue(GameOptions.DisplayKey,out var mode)){
+                string Label(string raw){
+                    var choice=GameOptions.DisplayModes.Single(m=>m.Value==GameOptions.DisplayValue(raw));
+                    return T(choice.En,choice.Fr);
+                }
+                preview=T("Display mode","Mode d’affichage")+"    "+Label(original[GameOptions.DisplayKey])+" → "+Label(mode)
+                    +(preview.Length>0?Environment.NewLine+preview:"");
+            }
             if(Ask(T("Save these values to config_mp.cfg? A local undo copy will be created.","Enregistrer dans config_mp.cfg avec sauvegarde locale ?")+"\n\n"+preview)){
                 config.Apply(changes,Ready,remap);store.Record("Game settings saved • "+(changes.Count+remap.Count));Build();
             }
@@ -201,8 +247,8 @@ internal sealed partial class Shell {
         });
         undo.IsEnabled=config.HasUndo;undo.Opacity=config.HasUndo?1:.45;
         var reload=Btn(T("Reload","Actualiser"),()=>Navigate(5));reload.Margin=M(8);
-        return Join(false,Txt(T("Saved in MW2   /   Close the game before writing. Only existing settings are shown.",
-                "Enregistré dans MW2   /   Fermez le jeu avant de modifier les options existantes."),13.5,mute,false,M(0,0,0,14)),
-            group,KeyEditor(config,remap,Update),summary,Split(1,Join(true,undo,reload),Btn(T("Preview & save","Vérifier et enregistrer"),saveOptions,true)));
+        var bar=Join(false,summary,Split(1,Join(true,undo,reload),Btn(T("Preview & save","Vérifier et enregistrer"),saveOptions,true)));
+        DockPanel.SetDock(bar,Dock.Bottom);dock.Children.Add(bar);
+        return Join(false,picker,group,KeyEditor(config,remap,Update));
     }
 }

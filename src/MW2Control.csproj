@@ -12,7 +12,7 @@
     <AssemblyName>MW2Control</AssemblyName>
     <RootNamespace>MW2Control</RootNamespace>
     <Product>MW2 Control</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>Mark.ico</ApplicationIcon>
     <NuGetAudit>true</NuGetAudit>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>

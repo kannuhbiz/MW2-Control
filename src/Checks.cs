@@ -1,14 +1,33 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Text.Json;
 
 namespace MW2Control;
 internal static class Checks{
+    static IEnumerable<DependencyObject> Elements(DependencyObject item){
+        yield return item;
+        for(int i=0;i<VisualTreeHelper.GetChildrenCount(item);i++)
+            foreach(var child in Elements(VisualTreeHelper.GetChild(item,i)))yield return child;
+    }
+    // Exercise the detached settings view with the synthetic config only.
+    static void CheckModePicker(FrameworkElement root,Action<bool,string> check,bool french=false){
+        var controls=Elements(root).OfType<Button>().Where(b=>AutomationProperties.GetAutomationId(b).StartsWith("display-")).ToArray();
+        string status=french?"Sélectionné":"Selected";
+        bool Active(string name)=>controls.Count(b=>AutomationProperties.GetItemStatus(b)==status)==1 &&
+            controls.Any(b=>AutomationProperties.GetAutomationId(b)=="display-"+name && AutomationProperties.GetItemStatus(b)==status);
+        check(controls.Length==3 && Active("Borderless"),"display picker recognizes saved native mode");
+        foreach(string name in new[]{"Windowed","Fullscreen","Borderless"}){
+            controls.Single(b=>AutomationProperties.GetAutomationId(b)=="display-"+name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            check(Active(name),"exclusive display selection "+name);
+        }
+    }
     public static int Diagnose(){
         var store=new Storage(Storage.Home);
         Directory.CreateDirectory(Storage.Home);
-        var report=new List<string>{"MW2 Control 1.1  •  read-only display check"};
+        var report=new List<string>{"MW2 Control 1.2  •  read-only display check"};
         try{
             Game.Find(store.Load().GamePath);
             if(!Game.Verified(Game.Executable)){report.Add("Unsupported game or location");return 2;}
@@ -16,6 +35,7 @@ internal static class Checks{
             if(File.Exists(Game.ConfigPath)){
                 var cfg=new GameOptions(Game.ConfigPath);
                 report.Add($"Editable saved options: {cfg.Values.Count}, recognized bindings: {cfg.Bindings.Count}");
+                report.Add("Saved display mode: "+cfg.Values.GetValueOrDefault(GameOptions.DisplayKey,"unavailable"));
             }
             var running=Game.Running();
             if(running.Length!=1){report.Add("Open one MW2 Multiplayer instance to verify live variables.");return 3;}
@@ -106,6 +126,7 @@ internal static class Checks{
                 var root=(FrameworkElement)shell.Content;
                 var size=new Size(1000,705);
                 root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
+                if(i==5){CheckModePicker(root,Check);root.UpdateLayout();}
                 var image=new RenderTargetBitmap(1000,705,96,96,PixelFormats.Pbgra32);
                 image.Render(root);
                 var save=new PngBitmapEncoder();save.Frames.Add(BitmapFrame.Create(image));
@@ -118,6 +139,7 @@ internal static class Checks{
                 shell.PreviewTab(i);shell.State(watcher,false);
                 var ui=(FrameworkElement)shell.Content;
                 ui.Measure(new Size(880,590));ui.Arrange(new Rect(0,0,880,590));ui.UpdateLayout();
+                if(i==5)CheckModePicker(ui,Check,true);
             }
             Check(true,"French and light theme");
             return 0;

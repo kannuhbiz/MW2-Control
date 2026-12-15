@@ -73,11 +73,49 @@ internal static class ReleaseChecks {
         check(text.Contains("bind SHIFT \"+moveleft\"")&&text.Contains("bind A \"+breath_sprint\"")&&text.Contains("say hello; command"),"mixed edits and key swap");
         new GameOptions(Config).Undo(()=>true);
         check(File.ReadAllText(Config)==binds,"restore mixed key and numeric edits");
+        const string display="seta r_displayMode \"fullscreen\"  // video\r\nseta r_mode \"3840x2160\"\r\nseta r_displayRefresh \"240 Hz\"\nseta r_monitor \"0\"\nseta vid_xpos \"3\"\nseta vid_ypos \"22\"\n";
+        const string native="windowed (no border)";
+        string path=Path.Combine(home,"video.cfg");
+        Dictionary<string,string> Mode(string v)=>new(){{GameOptions.DisplayKey,v}};
+        File.WriteAllBytes(path,Encoding.UTF8.GetBytes("\uFEFF"+display+binds));
+        var video=new GameOptions(path);
+        var originalBytes=File.ReadAllBytes(path);
+        check(video.Values[GameOptions.DisplayKey]=="fullscreen","read fullscreen with BOM and trailing comment");
+        Reject(()=>video.Apply(Mode(native),()=>false));
+        check(originalBytes.SequenceEqual(File.ReadAllBytes(path)),"refuse mode change while game is open");
+        foreach(string from in new[]{"fullscreen",native,"windowed"}){
+            File.WriteAllText(path,display.Replace("fullscreen",from)+binds);
+            foreach(string to in new[]{"fullscreen",native,"windowed"}){
+                var testMode=new GameOptions(path);
+                testMode.Apply(Mode(to),()=>true);
+                check(File.ReadAllText(path)==display.Replace("fullscreen",to)+binds,$"mode {from} to {to} preserves other settings");
+                if(from!=to)new GameOptions(path).Undo(()=>true);
+                check(File.ReadAllText(path)==display.Replace("fullscreen",from)+binds,"display mode round trip");
+            }
+        }
+        foreach(string invalid in new[]{"borderless","windowed (no border)\nseta unknown 1","0","fullscreen\";quit",""}){
+            Reject(()=>video.Render(Mode(invalid)));
+        }
+        foreach(string input in new[]{binds,display+"set R_DISPLAYMODE \"windowed\"",display+"seta r_displayMode",display.Replace("fullscreen","unknown")}){
+            File.WriteAllText(path,input);
+            var ambiguous=new GameOptions(path);
+            check(!ambiguous.Values.ContainsKey(GameOptions.DisplayKey),"ignore absent, duplicate or unsupported display mode");
+            Reject(()=>ambiguous.Render(Mode(native)));
+        }
+        File.WriteAllText(path,display+binds);
+        var combined=Mode(native);combined["sensitivity"]="6";
+        var mixed=new GameOptions(path);mixed.Apply(combined,()=>true,keys);
+        var combinedText=File.ReadAllText(path);
+        check(combinedText.StartsWith(display.Replace("fullscreen",native))&&combinedText.Contains("bind SHIFT \"+moveleft\"")&&
+            combinedText.Contains("sensitivity \"6\""),"display, numeric and key edits in a single save");
+        new GameOptions(path).Undo(()=>true);
+        check(File.ReadAllText(path)==display+binds,"combined display changes undo exactly");
         Config=Path.Combine(home,"demo.cfg");
         var sample=new[]{"5","0","0","0.8","0.5","1","4","12000","4","5","1","1","0","1","0.8","1"};
         File.WriteAllLines(Config,GameOptions.Fields.Select((d,i)=>"seta "+d.Key+" \""+sample[i]+"\""));
         File.AppendAllText(Config,"bind A \"+moveleft\"\r\nbind D \"+moveright\"\r\nbind W \"+forward\"\r\nbind S \"+back\"\r\n");
-        check(new GameOptions(Config).Values.Count==16,"all expected player options");
+        File.AppendAllText(Config,display.Replace("fullscreen",native));
+        check(new GameOptions(Config).Values.Count==17,"all expected player options including display mode");
         check(Catalogue.Controls.Count==29&&Catalogue.Controls.Values.All(d=>Catalogue.Reference.ContainsKey(d.Name)), "reference coverage of 29 live settings");
     }
 }

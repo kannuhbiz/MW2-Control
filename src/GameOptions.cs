@@ -14,9 +14,20 @@ internal sealed record Option(string Key,string En,string Fr,decimal Min,decimal
     }
 }
 
-// Replace only a numeric value or the key name of a recognized single-action binding.
+// Replace only a supported configuration value or the key of a single-action binding.
 // The single-byte representation preserves comments, encoding and line endings.
 internal sealed class GameOptions {
+    internal const string DisplayKey="r_displayMode";
+    internal static readonly (string Value,string En,string Fr)[] DisplayModes=[
+        ("fullscreen","Fullscreen","Plein écran"),
+        ("windowed (no border)","Borderless","Sans bordure"),
+        ("windowed","Windowed","Fenêtré")
+    ];
+    internal static string DisplayValue(string input){
+        foreach(var choice in DisplayModes)
+            if(String.Equals(choice.Value,input,StringComparison.OrdinalIgnoreCase))return choice.Value;
+        throw new InvalidDataException("Unsupported display mode.");
+    }
     internal static readonly Option[] Fields=[
         new("sensitivity","Sensitivity","Sensibilité",.1m,30,3),
         new("m_filter","Mouse smoothing","Lissage souris",0,1),
@@ -74,17 +85,20 @@ internal sealed class GameOptions {
             }
             keyTokens[group.Key]=token;Bindings[group.Key]=arg[1..^1];
         }
-        foreach(var d in Fields){
-            var matches=Regex.Matches(text,@"^[ \t]*seta?[ \t]+"+d.Key+@"[ \t]+([^\r\n]*)",RegexOptions.IgnoreCase|RegexOptions.Multiline|RegexOptions.CultureInvariant);
+        // A UTF-8 BOM can precede the first stanza. Keep its raw bytes in the buffer.
+        var quoted=new Regex(@"\G""([^""\r\n]+)""[ \t]*(?://[^\r\n]*)?(?=\r?\n|\z)");
+        foreach(var key in Fields.Select(d=>d.Key).Append(DisplayKey)){
+            var matches=Regex.Matches(text,@"^(?:\xEF\xBB\xBF)?[ \t]*seta?[ \t]+"+Regex.Escape(key)+@"(?=[ \t\r\n]|\z)[ \t]*([^\r\n]*)",RegexOptions.IgnoreCase|RegexOptions.Multiline|RegexOptions.CultureInvariant);
             if(matches.Count!=1)continue;
             var m=matches[0].Groups[1];
-            // Use the exact offset of this value, never another integer on the line.
-            var result=new Regex(@"\G""([0-9]+(?:\.[0-9]+)?)""[ \t]*(?://[^\r\n]*)?(?=\r?\n|\z)").Match(text,m.Index);
+            var result=quoted.Match(text,m.Index);
             if(!result.Success)continue;
             var g=result.Groups[1];
-            try{d.Parse(g.Value);positions.Add(d.Key,g);}catch(InvalidDataException){}
+            if(key!=DisplayKey&&!Regex.IsMatch(g.Value,@"^[0-9]+(?:\.[0-9]+)?$"))continue;
+            try{Normalize(key,g.Value);positions.Add(key,g);}catch(InvalidDataException){}
         }
     }
+    static string Normalize(string key,string input)=>key==DisplayKey?DisplayValue(input):Fields.Single(x=>x.Key==key).Parse(input);
     static byte[] Read(string file){
         var info=new FileInfo(file);
         if(!info.Exists || info.Length>1024*1024 || info.LinkTarget!=null || info.Directory?.LinkTarget!=null)
@@ -105,10 +119,9 @@ internal sealed class GameOptions {
         }
         if(updates.Keys.Any(k=>!positions.ContainsKey(k)))throw new InvalidDataException("Unrecognized or ambiguous setting.");
         foreach(var item in updates.OrderByDescending(x=>positions[x.Key].Index)){
-            var rule=Fields.Single(x=>x.Key==item.Key);
-            string value=rule.Parse(item.Value);
+            string value=Normalize(item.Key,item.Value);
             var match=positions[item.Key];
-            if(value!=rule.Parse(match.Value))replacements.Add((match,value));
+            if(value!=Normalize(item.Key,match.Value))replacements.Add((match,value));
         }
         foreach(var (match,value) in replacements.OrderByDescending(v=>v.Match.Index))
             buffer.Remove(match.Index,match.Length).Insert(match.Index,value);

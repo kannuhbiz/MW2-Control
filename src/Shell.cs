@@ -157,7 +157,7 @@ internal sealed partial class Shell : Window {
         var main=new DockPanel{Margin=new(28,23,28,21)};
         var launch=Btn(T("Launch MW2  ↗","Lancer MW2  ↗"),play);launch.VerticalAlignment=VerticalAlignment.Center;
         var hd=Split(1,Join(false,Txt(Tabs[tab],28,ink,true),Txt((SampleConfig!=null?"3840 × 2160   /   240 Hz":Game.Display())+"    ·    "+
-            (tab==5?"config_mp.cfg":T("Display profile","Profil d’affichage")),12.5,mute,false,M(0,2))),launch,10);
+            (tab==5?T("Close MW2 before saving","Fermez MW2 avant d’enregistrer"):T("Display profile","Profil d’affichage")),12.5,mute,false,M(0,2))),launch,10);
         hd.Margin=M(0,0,0,20);DockPanel.SetDock(hd,Dock.Top);main.Children.Add(hd);
         var footerBtns=Join(true,Btn(draft.Enabled?T("Pause & restore","Pause et retour"):T("Enable live","Activer en direct"),()=>{draft.Enabled=!draft.Enabled;Commit();Build();}),
             Btn(draft.Enabled?T("Save & apply","Enregistrer"):T("Save profile","Enregistrer"),Commit,true));
@@ -183,7 +183,7 @@ internal sealed partial class Shell : Window {
             choices.Children.Add(mine);
             pagebody.Children.Add(choices);
         }
-        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(),6=>ProfilePage(),7=>Visuals(true),_=>Settings()});
+        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(main),6=>ProfilePage(),7=>Visuals(true),_=>Settings()});
         main.Children.Add(new ScrollViewer{Content=pagebody,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         var layout=Split(-1,side,main);layout.Background=bg;Content=layout;
     }
@@ -378,6 +378,7 @@ internal sealed partial class Shell : Window {
         }
         Row(T("Steam game","Jeu Steam")+"   ·   "+InstallStatus(),Join(true,
             Btn(T("Detect","Détecter"),()=>ChooseGame(false)),Btn(T("Browse…","Parcourir…"),()=>ChooseGame(true))));
+        Row(T("Display mode","Mode d’affichage"),Btn(T("Game settings  ›","Options du jeu  ›"),()=>Navigate(5)));
         Toggle(T("Watch for MW2 at Windows sign-in","Démarrage à l’ouverture de session"),Startup.Enabled,Startup.Set);
         Toggle(T("Close window to the system tray","Réduire dans la zone de notification"),draft.Tray,v=>{draft.Tray=v;dirty=true;});
         Toggle(T("Desktop notifications","Notifications"),draft.Notify,v=>{draft.Notify=v;dirty=true;});
@@ -396,7 +397,7 @@ internal sealed partial class Shell : Window {
             draft.Profiles[draft.Active]=p;dirty=true;Build();
         }),export));
         Row(T("Background service","Application en arrière-plan"),Btn(T("Exit and restore","Quitter et rétablir"),quit));
-        list.Children.Add(Txt(T("MW2 Control 1.1   ·   Steam build 25374019   ·   Local only","MW2 Control 1.1   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
+        list.Children.Add(Txt(T("MW2 Control 1.2   ·   Steam build 25374019   ·   Local only","MW2 Control 1.2   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
         return list;
     }
     internal void PreviewTab(int i){tab=i;Build();}

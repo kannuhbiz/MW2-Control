@@ -12,7 +12,7 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 
 ## Quick start
 
-1. Download `MW2-Control-v1.1.0-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
+1. Download `MW2-Control-v1.2.0-win-x64.zip` from [Releases](https://github.com/kannuhbiz/MW2-Control/releases/latest). Compare its SHA-256 hash with `SHA256SUMS.txt` from the same release.
 2. Extract the ZIP to a folder you intend to keep. Run **MW2Control.exe** as your normal Windows user. The standalone build includes the Windows .NET runtime.
 3. Open **Settings**. MW2 Control searches Steam libraries. If it cannot find your copy, use **Browse** to select `iw4mp.exe`. Run Multiplayer once through Steam to create the game's settings file.
 4. Choose **Game settings** to edit saved options with MW2 closed, or choose **Performance** to prepare a display profile. Use **Save profile** to store your changes locally.
@@ -28,7 +28,7 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 | Performance | Frame cap from 60 to 500 FPS, FOV, scale, minimum FOV, and a shortcut to match the saved refresh rate |
 | HUD & ping | **Auto / Bars / Numbers**, bar count and interval, network graph, FPS counter, crosshair, teammate names, damage direction, hints and safe area |
 | Visuals | Glow, distortion, depth of field, fog, film effects, lighting, reflections, impact marks, casings and texture detail |
-| Game settings | 16 saved mouse, audio, chat, feed and video options, plus recognized keyboard and mouse bindings |
+| Game settings | Fullscreen, Borderless and Windowed modes, 16 other saved options, and recognized keyboard and mouse bindings |
 | Profiles | Four starter presets, up to eight named copies, JSON import/export, reset and per-setting release |
 | Console | Search the local catalog, inspect reference values, and edit supported display variables using typed commands |
 | Desktop | English and French, dark/light/system themes, notifications, tray controls and local activity history |
@@ -39,11 +39,15 @@ Choose a frame limit, adjust the field of view, switch the scoreboard between ba
 
 In **Performance** or **HUD & ping**, select **Numbers**, then **Save & apply** with live mode enabled. **Bars** draws the game's graph. **Auto** releases both overrides. These choices only change how MW2 displays ping on your own scoreboard. They do not adjust network latency or matchmaking.
 
+### Play in a borderless window
+
+Close MW2 and choose **Game settings → Display mode → Borderless → Preview & save**. Confirm the change and launch Multiplayer again. For a borderless window that fills the screen, use the same resolution as your desktop. Choose **Fullscreen** or **Windowed** in the same place to switch back. Live mode can stay off.
+
 ### Save an input or audio change
 
 Close MW2. Open **Game settings**, adjust values, then select **Preview & save**. Review the exact changes before confirming. If you choose a key already assigned to another recognized action, the two actions swap. **Undo last save** is available while the file still matches what the editor wrote.
 
-![Example mouse, audio, chat and video settings](docs/game-settings.png)
+![Game settings showing the native Borderless display option](docs/game-settings.png)
 
 ## Compatibility
 

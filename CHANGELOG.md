@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.0 · Borderless window mode
+
+- Choose Fullscreen, Borderless or Windowed in Game settings. A shortcut in Settings opens the same selector.
+- Preview and undo display changes using the existing config backup. The game must be closed to save. The selected mode applies on the next launch.
+- Keep the save controls in view while scrolling. The read-only diagnostic now reports the saved display mode.
+- Added coverage for all nine display transitions, mixed edits, invalid or duplicate entries, and the English and French display controls.
+
 ## 1.1.0 · First public Windows build
 
 - Detect Steam libraries and verify MW2 (2009) Multiplayer build 25374019 before applying changes.
