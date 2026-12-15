@@ -95,12 +95,19 @@ internal sealed class Presents : IDisposable {
 }
 
 internal static class OverlayCheck {
+    internal static string? Availability(int count)=>count switch{
+        0=>"Waiting for MW2. Start Steam Multiplayer before measuring. Use a live match for ping readings.",
+        1=>null,
+        _=>"More than one instance is running. Keep one MW2 Multiplayer instance open and retry."
+    };
     public static int Run(){
         var result=new List<string>();
         Directory.CreateDirectory(Storage.Home);
         try{
             Game.Find(new Storage(Storage.Home).Load().GamePath);
-            int id=Game.Running().Single();
+            var running=Game.Running();
+            if(Availability(running.Length) is string message){result.Add(message);return 3;}
+            int id=running[0];
             using var view=new Iw4Display(id,true);
             using var etw=new Presents(id);
             var time=Stopwatch.StartNew();

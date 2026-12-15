@@ -35,6 +35,8 @@ The lower graph shows recent ping. Each plot is independently scaled. A gap mean
 
 The app uses [Microsoft TraceEvent](https://github.com/microsoft/perfview) to collect transient Windows D3D9 or DXGI presentation timings for the selected game process. It does not capture screenshots or packets, inject graphics code, or write event trace files. **Activity** records source and visibility transitions. The `Engine` source indicates the fallback. Use `MW2Control.exe --check-overlay` with Multiplayer running to write a short local summary in `%LOCALAPPDATA%\MW2Control\overlay-check.txt`.
 
+For a fresh sample, run the diagnostic with exactly one MW2 process open. If MW2 is closed, the summary reports that it is waiting for the game. The diagnostic exits with status 3 and does not launch MW2.
+
 ## HUD and ping
 
 MW2 Control uses the game's own scoreboard presentation options. **Bars** enables the graph and disables numeric text. **Numbers** does the reverse. **Auto** returns control to the game. The setting is part of the active profile. Per-bar intervals and bar count only have a visible effect with the graph. The network graph and FPS counter can be changed separately. Safe area fields accept 0.8–1.0.

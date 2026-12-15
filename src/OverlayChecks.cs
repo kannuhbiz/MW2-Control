@@ -5,6 +5,8 @@ using System.Windows.Media.Imaging;
 namespace MW2Control;
 internal static class OverlayChecks {
     internal static void Run(Action<bool,string> check){
+        check(OverlayCheck.Availability(0)?.Contains("Waiting")==true && OverlayCheck.Availability(1)==null &&
+              OverlayCheck.Availability(2)?.Contains("More than one")==true,"offline and multiple-instance diagnostics");
         var p=new Profile();p.Values["cg_drawFPS"]=p.Values["drawLagometer"]=1;
         var fake=new Dummy();using var trial=new Session(fake);
         check(p.Frames&&p.Network&&p.NativeCount==0&&trial.Apply(p)&&fake.Writes==0,"legacy toggles use external panel without native writes");
