@@ -48,6 +48,7 @@ internal class Program : Application {
         if(args.SequenceEqual(["--test"]))return Checks.Run();
         if(args.SequenceEqual(["--diagnose"]))return Checks.Diagnose();
         if(args.SequenceEqual(["--check-overlay"]))return OverlayCheck.Run();
+        if(args.SequenceEqual(["--check-servers"]))return ServerChecks.Diagnose();
         using var mutex=new Mutex(true,Unique,out bool first);
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,Unique+".show");
         if(!first){if(!args.Contains("--watch"))signal.Set();return 0;}

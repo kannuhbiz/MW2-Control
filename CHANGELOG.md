@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.4.0 · MW2 US Dedi server browser
+
+- Added **Servers** just below Performance. All five lobbies show current player counts, mode, map and available slots.
+- Added direct Steam Join and Quick Join for the busiest eligible team lobby. Full lobbies, stale updates and map transitions disable the affected join buttons.
+- Added an on-demand status check and English and French layouts. Browsing requires no website login and works with live settings disabled.
+- The Servers tab reads the public MW2 US Dedi status feed only while open and visible. No profile data is sent.
+
 ## 1.3.1 · Transparent overlay and corner preview
 
 - Added a separate **Background opacity** slider and **Clear / Restore** button. At 0%, only the readings, labels and graph lines remain.

@@ -75,7 +75,7 @@ internal sealed partial class Shell : Window {
     }
     void Changed(){dirty=true;footer.Text=T("Unsaved changes","Modifications non enregistrées");footer.Foreground=gold;}
     string[] Profiles=>[T("Clear 240","Net 240"),T("Balanced 144","Équilibre 144"),T("333 FPS","333 IPS"),T("Stock","Origine"),..draft.Profiles.Skip(4).Select(p=>p.Name)];
-    string[] Tabs=>[T("Performance","Performance"),T("Visuals","Affichage"),T("Console","Console"),T("Activity","Historique"),T("Settings","Préférences"),T("Game settings","Options du jeu"),T("Profiles","Profils"),T("HUD & ping","Interface et ping"),T("Overlay","Superposition")];
+    string[] Tabs=>[T("Performance","Performance"),T("Visuals","Affichage"),T("Console","Console"),T("Activity","Historique"),T("Settings","Préférences"),T("Game settings","Options du jeu"),T("Profiles","Profils"),T("HUD & ping","Interface et ping"),T("Overlay","Superposition"),T("Servers","Serveurs")];
     public Shell(Preferences settings,Storage home,Action<Preferences> commit,Action launch,Action exit){
         store=home;save=commit;play=launch;quit=exit;
         Title="MW2 Control   /   Multiplayer (2009)";
@@ -90,6 +90,9 @@ internal sealed partial class Shell : Window {
             if(Keyboard.FocusedElement is TextBox edit)edit.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             Guard(()=>{if(tab==5)saveOptions?.Invoke();else Commit();});e.Handled=true;
         }};
+        IsVisibleChanged+=(_,_)=>SyncServers();
+        StateChanged+=(_,_)=>SyncServers();
+        Closed+=(_,_)=>StopServers();
         LoadSettings(settings);
     }
     public void LoadSettings(Preferences prefs){
@@ -135,6 +138,7 @@ internal sealed partial class Shell : Window {
         }
     }
     void Build(){
+        StopServers();
         light=draft.Theme==1 || (draft.Theme==2 && (int?)Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",0)==1);
         Background=bg;Foreground=ink;live.Clear();
         var side=new DockPanel{Background=rail,Width=196,Margin=new(0)};
@@ -142,29 +146,32 @@ internal sealed partial class Shell : Window {
         var logo=new Image{Source=Icon,Width=37,Height=37,Margin=M(2,0,10)};
         menu.Children.Add(Join(true,logo,Join(false,Txt("MW2",19,ink,true),Txt("C O N T R O L",10,mute,true))));
         menu.Children.Add(Txt(T("GAME OPTIONS","OPTIONS DU JEU"),10.5,mute,true,M(9,21,0,9)));
-        string[] glyphs=["\uE9D9","\uE7F4","\uE756","\uE81C","\uE713","\uE9E9","\uE8F1","\uE701","\uE7C1"];
-        foreach(int i in new[]{0,8,7,1,5,6,2,3,4}){
+        string[] glyphs=["\uE9D9","\uE7F4","\uE756","\uE81C","\uE713","\uE9E9","\uE8F1","\uE701","\uE7C1","\uE950"];
+        foreach(int i in new[]{0,9,8,7,1,5,6,2,3,4}){
             int page=i;var btn=Btn(Tabs[i],()=>Navigate(page),false,i==tab);
             var glyph=Txt(glyphs[i],16,i==tab?gold:mute,false,M(0,0,12));glyph.FontFamily=new("Segoe MDL2 Assets");
             btn.Content=Join(true,glyph,Txt(Tabs[i],14,i==tab?gold:mute,true));
             AutomationProperties.SetName(btn,Tabs[i]);btn.Background=i==tab?flat:Brushes.Transparent;
-            btn.Padding=new(11,7,5,7);btn.HorizontalContentAlignment=HorizontalAlignment.Left;
+            btn.Padding=new(11,6,5,6);btn.MinHeight=33;btn.HorizontalContentAlignment=HorizontalAlignment.Left;
             btn.Margin=M(0,0,0,1);menu.Children.Add(btn);
         }
         var sidefoot=Join(false,Txt("MW2   /   2009",11,gold,true,M(0,0,0,6)),Txt(T("Multiplayer","Multijoueur"),15,ink,true),
             Txt("Steam  ·  x64",12,mute,false,M(0,3,0,18)),Join(true,led=Txt("●",11,mute,false,M(0,0,7)),status=Txt(T("Checking…","Vérification…"),12,ink,true)),info=Txt("",11.5,mute,false,M(0,3)));
         var sf=Box(sidefoot,bg,13);sf.Margin=new(12,0,12,18);
-        DockPanel.SetDock(sf,Dock.Bottom);side.Children.Add(sf);side.Children.Add(menu);
+        DockPanel.SetDock(sf,Dock.Bottom);side.Children.Add(sf);
+        side.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         var main=new DockPanel{Margin=new(28,23,28,21)};
         var launch=Btn(T("Launch MW2  ↗","Lancer MW2  ↗"),play);launch.VerticalAlignment=VerticalAlignment.Center;
-        var hd=Split(1,Join(false,Txt(Tabs[tab],28,ink,true),Txt((SampleConfig!=null?"3840 × 2160   /   240 Hz":Game.Display())+"    ·    "+
-            (tab==5?T("Close MW2 before saving","Fermez MW2 avant d’enregistrer"):T("Display profile","Profil d’affichage")),12.5,mute,false,M(0,2))),launch,10);
+        string caption=tab==9?T("MW2 US Dedi    /    Texas, USA    ·    Steam","MW2 US Dedi    /    Texas, États-Unis    ·    Steam"):
+            (SampleConfig!=null?"3840 × 2160   /   240 Hz":Game.Display())+"    ·    "+
+            (tab==5?T("Close MW2 before saving","Fermez MW2 avant d’enregistrer"):T("Display profile","Profil d’affichage"));
+        var hd=Split(1,Join(false,Txt(Tabs[tab],28,ink,true),Txt(caption,12.5,mute,false,M(0,2))),launch,10);
         hd.Margin=M(0,0,0,20);DockPanel.SetDock(hd,Dock.Top);main.Children.Add(hd);
         var footerBtns=Join(true,Btn(draft.Enabled?T("Pause & restore","Pause et retour"):T("Enable live","Activer en direct"),()=>{draft.Enabled=!draft.Enabled;Commit();Build();}),
             Btn(draft.Enabled?T("Save & apply","Enregistrer"):T("Save profile","Enregistrer"),Commit,true));
         ((Button)footerBtns.Children[1]).Margin=M(8);
         var bottom=Split(1,footer=Txt(dirty?T("Unsaved changes","Modifications non enregistrées"):T("Saved locally","Enregistré localement")+"  ·  "+Profiles[draft.Active],13,dirty?gold:mute),footerBtns,12);
-        if(tab!=5){bottom.Margin=M(0,18);DockPanel.SetDock(bottom,Dock.Bottom);main.Children.Add(bottom);}
+        if(tab!=5&&tab!=9){bottom.Margin=M(0,18);DockPanel.SetDock(bottom,Dock.Bottom);main.Children.Add(bottom);}
         var pagebody=Stack();
         if(tab<=2 || tab==7 || tab==8){
             var choices=new UniformGrid{Rows=1,Columns=5,Margin=M(0,0,0,17)};
@@ -185,9 +192,10 @@ internal sealed partial class Shell : Window {
             pagebody.Children.Add(choices);
         }
         overlayState=null;
-        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(main),6=>ProfilePage(),7=>Visuals(true),8=>OverlayEditor(),_=>Settings()});
+        pagebody.Children.Add(tab switch{0=>Performance(),1=>Visuals(),2=>ConsolePage(),3=>Activity(),5=>OptionPage(main),6=>ProfilePage(),7=>Visuals(true),8=>OverlayEditor(),9=>ServersPage(),_=>Settings()});
         main.Children.Add(new ScrollViewer{Content=pagebody,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         var layout=Split(-1,side,main);layout.Background=bg;Content=layout;
+        SyncServers();
     }
     FrameworkElement Performance(){
         var p=draft.Selected;
@@ -404,7 +412,7 @@ internal sealed partial class Shell : Window {
             draft.Profiles[draft.Active]=p;dirty=true;Build();
         }),export));
         Row(T("Background service","Application en arrière-plan"),Btn(T("Exit and restore","Quitter et rétablir"),quit));
-        list.Children.Add(Txt(T("MW2 Control 1.3.1   ·   Steam build 25374019   ·   Local only","MW2 Control 1.3.1   ·   Steam 25374019   ·   Local uniquement"),12,mute,false,M(0,12)));
+        list.Children.Add(Txt(T("MW2 Control 1.4.0   ·   Steam build 25374019","MW2 Control 1.4.0   ·   Steam 25374019"),12,mute,false,M(0,12)));
         return list;
     }
     internal void PreviewTab(int i){tab=i;Build();}

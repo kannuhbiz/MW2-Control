@@ -1,12 +1,20 @@
-# MW2 Control · FPS unlocker and FOV changer for Modern Warfare 2 (2009)
+# MW2 Control · Modern Warfare 2 (2009) server browser, FPS unlocker and FOV changer
 
 **Free, open-source Windows companion for Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam.**
 
 [Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/latest) · [Feature guide](docs/FEATURES.md) · [Release notes](CHANGELOG.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
-Set an FPS cap, change your field of view, play in a borderless window, or show numeric ping on the scoreboard. The optional performance overlay tracks frame times and ping. You can edit key bindings, audio, mouse and graphics settings with the game closed.
+Find US lobbies, join through Steam, set an FPS cap and change your field of view. MW2 Control also supports borderless windows, numeric scoreboard ping, a performance overlay, key bindings and saved audio, mouse and graphics settings.
 
-Already have the game? Check the [MW2 US Dedi live server list](https://mw2.gtafpv.com/#list) for US Team Deathmatch, rotating team modes and Free-for-All.
+## Browse and join MW2 US Dedi servers
+
+Open **Servers** on the left. Check the current map, mode, connected players and open seats across all four Mix servers and Free-for-All. Choose **Join** for a specific lobby or **Quick join** for a busy Mix with space. The app rechecks availability before handing the lobby to Steam. It works with live display changes switched off.
+
+![MW2 US Dedi server browser in MW2 Control showing five lobbies with sample player counts and Steam Join buttons](docs/servers.png)
+
+Prefer to use a browser? Check the [MW2 US Dedi live server list](https://mw2.gtafpv.com/#list).
+
+## MW2 FPS and field of view controls
 
 ![MW2 Control performance tab with a 240 FPS cap, 80 degree FOV and numeric ping selected](docs/performance.png)
 
@@ -27,6 +35,7 @@ Already have the game? Check the [MW2 US Dedi live server list](https://mw2.gtaf
 
 | Area | Controls |
 | --- | --- |
+| Servers | Five MW2 US Dedi lobbies, player counts, maps, modes, open seats and Steam Quick Join |
 | Performance | Frame cap from 60 to 500 FPS, FOV, scale, minimum FOV, and a shortcut to match the saved refresh rate |
 | Overlay | Measured FPS, 1% low, frame time, scoreboard ping, jitter, two graphs and an FPS-only view |
 | HUD & ping | **Auto / Bars / Numbers**, bar count and interval, network graph, FPS counter, crosshair, teammate names, damage direction, hints and safe area |
@@ -99,6 +108,6 @@ The optional `Install.ps1` copies the executable to a per-user location and crea
 
 ## Privacy and credits
 
-Profiles and recent activity stay on your PC. There is no analytics service or account requirement. Steam handles game launch. Do not attach personal configuration files, backups or private logs to public issues.
+Profiles and recent activity stay on your PC. The Servers tab fetches a [public status file](https://mw2.gtafpv.com/api/status.json) over HTTPS while the tab is visible. The server receives ordinary connection information such as your IP address. MW2 Control sends no profiles, player IDs, cookies or game data in that request. Steam handles joining. No website login is needed. Do not attach personal configuration files, backups or private logs to public issues.
 
 The original code is released under the [MIT License](LICENSE). [Lindra Market](https://github.com/PierroD/Market) was a feature reference. [Anders Blomqvist’s MW2 FPS Unlocker](https://github.com/andersblomqvist/mw2-fps-unlocker) provided a cross-check for FPS and FOV compatibility. Its [MIT notice](NOTICE.txt) is included. The game, its trademarks and its assets belong to their respective owners.

@@ -27,7 +27,7 @@ internal static class Checks{
     public static int Diagnose(){
         var store=new Storage(Storage.Home);
         Directory.CreateDirectory(Storage.Home);
-        var report=new List<string>{"MW2 Control 1.3.1  •  read-only display check"};
+        var report=new List<string>{"MW2 Control 1.4.0  •  read-only display check"};
         try{
             var prefs=store.Load();
             Game.Find(prefs.GamePath);
@@ -128,20 +128,21 @@ internal static class Checks{
             copy.Selected.Values["cg_drawFPS"]=1;
             copy.Selected.Values["drawLagometer"]=1;
             watcher.Tick(copy);
-            var shell=new Shell(copy,storage,_=>{},()=>{},()=>{}){SampleConfig=ReleaseChecks.Config};
-            for(int i=0;i<9;i++){
+            var shell=new Shell(copy,storage,_=>{},()=>{},()=>{}){SampleConfig=ReleaseChecks.Config,DemoFleet=ServerChecks.Run(Check)};
+            for(int i=0;i<10;i++){
                 shell.PreviewTab(i);shell.State(watcher,false,"Preview");
                 var root=(FrameworkElement)shell.Content;
                 var size=new Size(1000,705);
                 root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
                 if(i==5){CheckModePicker(root,Check);root.UpdateLayout();}
                 if(i==8)OverlayChecks.Editor(root,Check);
+                if(i==9)Check(Elements(root).OfType<Button>().Count(b=>AutomationProperties.GetName(b).StartsWith("Join Mix"))==5,"all five server actions in the English view");
                 var image=new RenderTargetBitmap(1000,705,96,96,PixelFormats.Pbgra32);
                 image.Render(root);
                 var save=new PngBitmapEncoder();save.Frames.Add(BitmapFrame.Create(image));
                 using var file=File.Create("view-"+i+".png");save.Save(file);
             }
-            Check(true,"nine WPF views rendered");
+            Check(true,"ten WPF views rendered");
             var oldConfig=System.Text.Json.JsonSerializer.Deserialize<Preferences>(
                 """{"Active":2,"Enabled":true,"Confirmed":true,"Profiles":[{},{},{"Values":{"cg_drawFPS":1,"drawLagometer":1,"com_maxfps":333}},{}]}""")!;
             oldConfig.Validate();
@@ -149,12 +150,13 @@ internal static class Checks{
                 "upgrade a v1.2 profile with both overlays enabled");
             copy.Theme=1;copy.French=true;
             shell.LoadSettings(copy);
-            for(int i=0;i<9;i++){
+            for(int i=0;i<10;i++){
                 shell.PreviewTab(i);shell.State(watcher,false);
                 var ui=(FrameworkElement)shell.Content;
                 ui.Measure(new Size(880,590));ui.Arrange(new Rect(0,0,880,590));ui.UpdateLayout();
                 if(i==5)CheckModePicker(ui,Check,true);
                 if(i==8)OverlayChecks.Editor(ui,Check);
+                if(i==9)Check(Elements(ui).OfType<Button>().Count(b=>AutomationProperties.GetName(b).StartsWith("Rejoindre Mix"))==5,"all five actions in compact French layout");
             }
             Check(true,"French and light theme");
             return 0;

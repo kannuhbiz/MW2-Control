@@ -1,5 +1,17 @@
 # MW2 Control feature guide
 
+## Servers
+
+This tab sits below Performance. It lists **MW2 US Dedi Mix 1–4** and **Mix FFA** from the [community homepage](https://mw2.gtafpv.com/). It is specific to MW2 (2009) Steam Multiplayer, app 10190. You can browse without starting MW2 or enabling live display changes.
+
+- **Join** opens the selected lobby in Steam. A lobby marked **Direct join** still accepts direct connections. **Quick join** prioritizes the busiest available Mix accepting searches and uses the lower Mix number to break ties. If only direct lobbies have space it can select one of those. FFA always has its own button.
+- The count shows players in the game. Someone still loading can reserve an open slot. A lobby may therefore be full even when the count appears short of capacity.
+- Status refreshes about every four seconds while Servers is visible. Changing tabs, minimizing or closing the window cancels polling. **Refresh** fetches the list on demand.
+- The app asks for a new reading when you click. If a match ends, the roster is incomplete, or the data is stale, wait for the next update. The app never substitutes a different server for a direct selection. Steam handles final admission and a seat can fill before the game joins.
+- If Steam fails to open, check that the desktop Steam client is installed, signed in and registered to handle Steam links. Try the [website server list](https://mw2.gtafpv.com/#list) for comparison.
+
+The app discards the roster after validating the count. For a one-time check, `MW2Control.exe --check-servers` reads the public feed and writes an aggregate report to `%LOCALAPPDATA%\MW2Control\servers.txt` without opening a Steam link.
+
 ## Display profiles
 
 | Factory preset | FPS limit | FOV | Other overrides |
