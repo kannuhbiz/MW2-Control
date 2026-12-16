@@ -1,14 +1,14 @@
-# MW2 Control • 2.0.0 Alpha 4
+# MW2 Control • 2.0.0
 
 MW2 Control is a Rust desktop client for the Steam edition of Modern Warfare 2 Multiplayer (2009) on Windows x64. It includes FPS and FOV profiles, a compact HUD and overlay editor, a browser for the five MW2 US Dedi lobbies, and a searchable console reference.
 
-**Preview build.** The Windows executable is unsigned. Live display changes are on by default for new profiles. Third-party tools can carry anti-cheat risk. Only Steam build 25374019 is supported for live display controls.
+**Before you play.** The Windows executable is unsigned. Live display changes are on by default for new profiles. Third-party tools can carry anti-cheat risk. Only Steam build 25374019 is supported for live display controls.
 
 ## Install and update
 
 1. Close MW2, save any edits and exit the older C# watcher if you use it. Extract the ZIP and run `MW2Control.exe` once. No administrator rights or .NET installation are required.
 2. The first launch installs the app for the current user in `%LOCALAPPDATA%\Programs\MW2 Control`. It creates a Start menu shortcut and enables a single tray watcher at Windows sign-in. **Settings → Start with Windows** changes that preference immediately. Downloading the file alone makes no change. The optional `--install-after-game` command waits for the current MW2 process and an open settings panel to close before running a one-time update. A new game launching during that wait blocks the update. It creates no scheduled task.
-3. To update, run the new executable. Setup checks the installed copy, replaces a recognized version in place and retains the startup choice. It requests a normal close of older previews and honors unsaved-edit prompts. If the old app stays open, save and close it before retrying. An unexpected existing file, shortcut or newer installation blocks replacement. Other personal files and downloaded ZIPs are left alone.
+3. To update, run the new executable. Setup checks the installed copy, replaces a recognized version in place and retains the startup choice. It requests a normal close of older versions and honors unsaved-edit prompts. If the old app stays open, save and close it before retrying. An unexpected existing file, shortcut or newer installation blocks replacement. Other personal files and downloaded ZIPs are left alone.
 4. Open **MW2 Control** from Start or the tray. **X** releases the settings panel and leaves the watcher in the tray. **Right-click tray icon → Exit** closes both. Unsaved edits require confirmation. Restarting MW2 resets any session-only settings that could not safely be restored.
 5. To remove the app, turn off **Start with Windows**, exit through the tray, and remove the installed program and Start menu shortcut. Your settings stay in `%LOCALAPPDATA%\MW2Control-Rust` unless you choose to remove them separately.
 
@@ -38,4 +38,4 @@ cargo clippy --release --locked --all-targets --all-features -- -D warnings
 
 The output is `target\release\MW2Control.exe`. Tests generate offline views and temporary game files only under `run-test`. `--check` reads the existing profile and game configuration and writes `check-results.txt` to the current directory. `--check-servers` additionally checks the public list once without joining. `--idle-test` runs a short hidden process-detection probe without a tray icon or live writes, then exits. The optional `bench-panel` feature enables a separate offscreen rendering benchmark for development. The default build excludes it.
 
-The project uses the MIT license. See `LICENSE` and `NOTICE.txt` for acknowledgements. Dependency notices accompany the packaged preview.
+The project uses the MIT license. See `LICENSE` and `NOTICE.txt` for acknowledgements. Dependency notices accompany the Windows release.

@@ -1,4 +1,4 @@
-"""Package the locked Windows preview. No publishing, installs, signing or configuration changes."""
+"""Package the locked Windows build. No publishing, installs, signing or configuration changes."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -10,9 +10,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
-OUT = REPO / "packages" / f"rust-preview-{VERSION}"
+OUT = REPO / "packages" / f"release-{VERSION}"
 EXE = ROOT / "target" / "release" / "MW2Control.exe"
-ARCHIVE = f"MW2-Control-{VERSION}-rust-win-x64"
+ARCHIVE = f"MW2-Control-v{VERSION}-win-x64"
 
 
 def cargo(*args, capture=False):
@@ -41,7 +41,7 @@ def notices():
     metadata = json.loads(cargo("metadata", "--offline", "--locked", "--format-version", "1",
                                 "--filter-platform", "x86_64-pc-windows-msvc", capture=True))
     seen = {}
-    text = ["MW2 Control • Rust preview dependency notices", ""]
+    text = [f"MW2 Control {VERSION} • Dependency notices", ""]
     for pkg in sorted(metadata["packages"], key=lambda p: p["name"]):
         if not pkg["source"]:
             continue
@@ -82,11 +82,14 @@ def main():
     include = [REPO/"src"/"Mark.ico", REPO/"src"/"Catalogue.tsv", REPO/"LICENSE", REPO/"NOTICE.txt",
                ROOT/"RELEASE.md", ROOT/"README.md", ROOT/"Cargo.toml", ROOT/"Cargo.lock", ROOT/"build.rs", ROOT/"package.py",
                ROOT/".gitignore", *sorted((ROOT/"src").glob("*.rs"))]
-    with zipfile.ZipFile(OUT/f"MW2-Control-{VERSION}-rust-source.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(OUT/f"MW2-Control-v{VERSION}-source.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
         z.writestr("README.md", files["README.md"])
         for f in include:
             check_paths(f.read_bytes())
             z.write(f, f.relative_to(REPO))
+    release_files = [OUT / (ARCHIVE+".zip"), OUT / f"MW2-Control-v{VERSION}-source.zip", OUT / "MW2Control.exe"]
+    (OUT/"SHA256SUMS.txt").write_bytes("".join(
+        f"{sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in release_files).encode())
     print("Verified executable", len(exe), sha256(exe).hexdigest())
 
 

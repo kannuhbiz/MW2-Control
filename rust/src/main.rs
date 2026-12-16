@@ -26,7 +26,8 @@ fn run() -> anyhow::Result<()> {
                 .as_ref()
                 .and_then(|e| config::Config::open(&game::config(e)).ok());
             let mut line = format!(
-                "Rust preview   /   profile count {} • active index {} • cap {:?} • activation {}\nSteam verified {} • settings {} • key bindings {} • catalogue {} • legacy watcher {}\n",
+                "MW2 Control {}   /   profile count {} • active index {} • cap {:?} • activation {}\nSteam verified {} • settings {} • key bindings {} • catalogue {} • legacy watcher {}\n",
+                env!("CARGO_PKG_VERSION"),
                 p.profiles.len(),
                 p.active,
                 p.current().get(model::CAP),

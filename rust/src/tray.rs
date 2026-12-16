@@ -422,7 +422,7 @@ fn acquire(name: &str, manual: bool) -> Result<Option<Owned>> {
                 return Ok(None);
             }
             Handoff::Busy => anyhow::bail!(
-                "An earlier Rust preview is still in use. Save and close its settings window, then open this build again when MW2 is closed."
+                "An earlier version is still in use. Save and close its settings window, then open this build again when MW2 is closed."
             ),
             Handoff::Unknown => anyhow::bail!(
                 "A different MW2 Control build is running. Exit it from the tray before switching versions."
