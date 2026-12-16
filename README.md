@@ -2,9 +2,25 @@
 
 **Free, open-source Windows companion for Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam.**
 
-[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/latest) · [Feature guide](docs/FEATURES.md) · [Release notes](CHANGELOG.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
+[Stable Windows download](https://github.com/kannuhbiz/MW2-Control/releases/latest) · [Rust Alpha 4 prerelease](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0-alpha.4) · [Feature guide](docs/FEATURES.md) · [Release notes](CHANGELOG.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
 Find US lobbies, join through Steam, set an FPS cap and change your field of view. MW2 Control also supports borderless windows, numeric scoreboard ping, a performance overlay, key bindings and saved audio, mouse and graphics settings.
+
+## Try the Rust preview
+
+[MW2 Control 2.0 Alpha 4](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0-alpha.4) has a small tray watcher and a separate settings window. Closing the panel releases the interface. To quit completely, right-click the tray icon and choose **Exit**. The Servers tab refreshes only while focused.
+
+> [!IMPORTANT]
+> Alpha 4 installs per user on first launch. Windows startup and live display changes default to **on** for new installations. Review both switches in **Settings** before playing. Third-party game tools can carry anti-cheat risk. The preview is unsigned and live testing is ongoing.
+
+Read the [Rust setup and build guide](rust/README.md) before switching. The instructions below cover the stable C# version.
+
+<details>
+<summary>Preview the compact Rust interface with sample settings</summary>
+
+![MW2 Control Alpha 4 showing the compact Performance panel, 333 FPS preset and scoreboard ping options](docs/rust-performance.png)
+
+</details>
 
 ## Browse and join MW2 US Dedi servers
 

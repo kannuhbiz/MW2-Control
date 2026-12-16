@@ -1,5 +1,12 @@
 # Release notes
 
+## [2.0.0 Alpha 4](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0-alpha.4) · Rust prerelease
+
+- Split the tray watcher from the settings panel. Close the panel with **X** and quit the full app using **Exit** in the tray.
+- Added a per-user installer that updates recognized builds in place. Windows startup and automatic live display settings default to on for new installations. Existing opt-outs are preserved.
+- Made the ten tabs more compact, limited Console and Activity to visible rows, and paused server refreshes when the panel loses focus.
+- Added checks for focus changes, map transitions and conflicting controllers. See the [preview notes](rust/RELEASE.md) for testing limits.
+
 ## 1.4.0 · MW2 US Dedi server browser
 
 - Added **Servers** just below Performance. All five lobbies show current player counts, mode, map and available slots.
