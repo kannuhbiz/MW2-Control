@@ -161,7 +161,7 @@ const URL: &str = "steam://joinlobby/10190/109775212345678901/76561190000000001"
 pub fn sample_fleet() -> Fleet {
     let servers= ["mix","mix2","mix3","mix4","ffa"].iter().enumerate().map(|(i,id)|{
     let n=[14,9,15,16,11][i];let cap=if i==4{17}else{16};
-    json!({"id":id,"state":"match","players":n,"max_players":cap,"lobby_open":cap-n,"observed":19000,"join":URL,
+    json!({"id":id,"state":"match","players":n,"max_players":cap,"lobby_open":if i==1{0}else{cap-n},"observed":19000,"join":URL,
        "map_name":(["Highrise","Terminal","Estate","Scrapyard","Favela"][i]),"mode_name":if i==4{"Free-for-All"}else{"Team Deathmatch"},
        "mix_search":if i==2{"standby"}else{"open"},"live":{"started":18900,"over":false,"players":vec![0;n]}})
  }).collect::<Vec<_>>();

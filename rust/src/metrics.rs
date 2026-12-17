@@ -1,12 +1,18 @@
 //! In-memory Present timing only. No frame capture or trace files.
-use crate::{game::Session, model::wide};
+use crate::{
+    game::{Network, Session},
+    model::wide,
+};
 use std::{
     collections::VecDeque,
     ptr::null,
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
-use windows_sys::{Win32::System::Diagnostics::Etw::*, core::GUID};
+use windows_sys::{
+    Win32::{Foundation::ERROR_ALREADY_EXISTS, System::Diagnostics::Etw::*},
+    core::GUID,
+};
 
 const D3D: GUID = GUID::from_u128(0x783aca0a_790e_4d7f_8451_aa850511c6b9);
 const DXGI: GUID = GUID::from_u128(0xca11c036_0102_4a2d_a6ad_f03cfed5d3c9);
@@ -75,25 +81,37 @@ impl Props {
 pub struct Trace {
     handle: CONTROLTRACE_HANDLE,
     buffer: Arc<Mutex<Buffer>>,
-    thread: Option<std::thread::JoinHandle<()>>,
 }
 impl Trace {
     pub fn start(pid: u32) -> Option<Self> {
         unsafe {
             let mut props = Props::new();
-            let mut name = wide(format!("MW2Control.Rust.Presents.{}", std::process::id()));
+            // One fixed name. Windows keeps a session whose owner was ended from Task
+            // Manager and allows only a few dozen, so take over our own leftover.
+            let mut name = wide("MW2Control.Rust.Presents");
             let mut handle = CONTROLTRACE_HANDLE::default();
-            if StartTraceW(&mut handle, name.as_ptr(), &mut props.header) != 0 {
+            let mut rc = StartTraceW(&mut handle, name.as_ptr(), &mut props.header);
+            if rc == ERROR_ALREADY_EXISTS {
+                let mut left = Props::new();
+                ControlTraceW(
+                    CONTROLTRACE_HANDLE::default(),
+                    name.as_ptr(),
+                    &mut left.header,
+                    EVENT_TRACE_CONTROL_STOP,
+                );
+                props = Props::new();
+                rc = StartTraceW(&mut handle, name.as_ptr(), &mut props.header);
+            }
+            if rc != 0 {
                 return None;
             }
             let buffer = Arc::new(Mutex::new(Buffer {
                 pid,
                 ..Default::default()
             }));
-            let mut trace = Self {
+            let trace = Self {
                 handle,
                 buffer: buffer.clone(),
-                thread: None,
             };
             let mut enabled = false;
             for (provider, id) in [(D3D, 1u16), (DXGI, 42u16)] {
@@ -155,8 +173,8 @@ impl Trace {
                     drop(buffer);
                     drop(name);
                 });
-            if let Ok(th) = th {
-                trace.thread = Some(th);
+            // The thread owns all it reads and ends once the session stops.
+            if th.is_ok() {
                 Some(trace)
             } else {
                 CloseTrace(consumer);
@@ -168,12 +186,10 @@ impl Trace {
 impl Drop for Trace {
     fn drop(&mut self) {
         unsafe {
+            // Do not wait for the reader. It can take a second to drain, and the
+            // same thread serves the tray and the shortcut.
             let mut p = Props::new();
-            if ControlTraceW(self.handle, null(), &mut p.header, EVENT_TRACE_CONTROL_STOP) == 0
-                && let Some(th) = self.thread.take()
-            {
-                let _ = th.join();
-            }
+            ControlTraceW(self.handle, null(), &mut p.header, EVENT_TRACE_CONTROL_STOP);
         }
     }
 }
@@ -183,12 +199,14 @@ pub struct Metrics {
     cycles: VecDeque<(Instant, u32)>,
     pings: VecDeque<(Instant, u32)>,
     prev: Option<(u32, u32)>,
+    score: Option<u32>,
     last: Option<Instant>,
     scratch: Vec<i64>,
     pub fps: Option<f32>,
     pub low: Option<f32>,
     pub ms: Option<f32>,
     pub ping: Option<f32>,
+    pub scored: bool,
     pub jitter: Option<f32>,
     pub frames: VecDeque<f32>,
     pub net: VecDeque<f32>,
@@ -219,7 +237,7 @@ impl Metrics {
         self.times.push_back(stamp);
         self.last = Some(now);
     }
-    fn compute(&mut self, now: Instant, count: Option<u32>, network: Option<((u32, u32), u32)>) {
+    fn compute(&mut self, now: Instant, count: Option<u32>, network: Option<Network>) {
         self.fps = None;
         self.low = None;
         self.jitter = None;
@@ -278,7 +296,14 @@ impl Metrics {
             self.pings.clear();
             self.net.clear();
         }
-        if let Some((c, n)) = network
+        // MW2 refreshes the scoreboard table only now and then, mostly while it is open.
+        // Show its number, as the game does, but take graph and jitter from the delay
+        // the client measures for every snapshot.
+        if let Some(Network {
+            clock: c,
+            live: n,
+            score,
+        }) = network
             && (1..999).contains(&n)
             && self.prev.is_none_or(|old| c.0 != old.0 && c.1 != old.1)
         {
@@ -287,6 +312,7 @@ impl Metrics {
                 self.net.clear();
             }
             self.prev = Some(c);
+            self.score = score;
             self.pings.push_back((now, n));
             while self.pings.len() > 60
                 || self
@@ -297,7 +323,9 @@ impl Metrics {
                 self.pings.pop_front();
             }
         }
-        self.ping = self.pings.back().map(|(_, n)| *n as f32);
+        let live = self.pings.back().map(|(_, n)| *n as f32);
+        self.scored = self.score.is_some();
+        self.ping = live.map(|n| self.score.map_or(n, |s| s as f32));
         if self.pings.len() >= 3 {
             self.jitter = Some(
                 self.pings
@@ -309,7 +337,7 @@ impl Metrics {
             );
         }
         push(&mut self.frames, self.ms.unwrap_or(0.));
-        push(&mut self.net, self.ping.unwrap_or(0.))
+        push(&mut self.net, live.unwrap_or(0.))
     }
     pub fn sample(&mut self, s: &Session, trace: Option<&Trace>, fps: bool, ping: bool) {
         let now = Instant::now();
@@ -323,13 +351,27 @@ impl Metrics {
         self.compute(
             now,
             if fps { s.frames() } else { None },
-            if ping { s.ping() } else { None },
+            if ping { s.network() } else { None },
         );
     }
 }
 #[cfg(test)]
 mod test {
     use super::*;
+    // Needs administrator rights, and would interrupt a running overlay. Run by hand.
+    #[test]
+    #[ignore]
+    fn leftover_session_is_taken_over() {
+        let me = std::process::id();
+        let first = Trace::start(me).expect("tracing");
+        // The old owner is gone without a word.
+        std::mem::forget(first);
+        let start = Instant::now();
+        let second = Trace::start(me).expect("takeover");
+        drop(second);
+        assert!(start.elapsed() < Duration::from_millis(900));
+        drop(Trace::start(me).expect("free again"));
+    }
     #[test]
     fn bounded_and_reliable() {
         let mut m = Metrics::default();
@@ -337,14 +379,25 @@ mod test {
         for i in 0..10001 {
             m.frame(i * 40000, now)
         }
-        m.compute(now, None, Some(((30, 200), 51)));
+        let net = |a, b, live, score| {
+            Some(Network {
+                clock: (a, b),
+                live,
+                score,
+            })
+        };
+        m.compute(now, None, net(30, 200, 51, None));
+        assert_eq!((m.ping, m.scored), (Some(51.), false));
         assert!((m.fps.unwrap() - 250.).abs() < 0.1);
         assert_eq!(m.low, Some(250.));
         assert!(m.times.len() < 1300);
-        m.compute(now, None, Some(((31, 205), 54)));
-        m.compute(now, None, Some(((32, 208), 53)));
+        m.compute(now, None, net(31, 205, 54, Some(40)));
+        m.compute(now, None, net(32, 208, 53, Some(40)));
+        // The table still says 40. The connection moved, and that is what counts here.
+        assert_eq!((m.ping, m.scored), (Some(40.), true));
         assert_eq!(m.jitter, Some(2.));
-        m.compute(now, None, Some(((2, 3), 66)));
+        assert_eq!(m.net.back(), Some(&53.));
+        m.compute(now, None, net(2, 3, 66, Some(40)));
         assert_eq!(m.jitter, None);
         m.compute(now + Duration::from_secs(3), None, None);
         assert_eq!(m.ping, None);

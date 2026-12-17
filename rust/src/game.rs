@@ -26,18 +26,22 @@ use windows_sys::Win32::{
 };
 
 const HASH: &str = "926F8A47959F2B24420898D07F599883E0866050D42D5289F94EEF546A4A3492";
+/// A full path on a lettered drive that names the Multiplayer program. The drive may be away.
+pub fn names_game(path: &Path) -> bool {
+    path.to_str().is_some_and(|s| {
+        matches!(
+            s.as_bytes(),
+            [b'a'..=b'z' | b'A'..=b'Z', b':', b'\\' | b'/', ..]
+        ) && !s.contains('\0')
+            && path
+                .file_name()
+                .is_some_and(|n| n.eq_ignore_ascii_case("iw4mp.exe"))
+    })
+}
 pub fn local(path: &Path) -> bool {
-    let Some(s) = path.to_str() else { return false };
-    if !matches!(
-        s.as_bytes(),
-        [b'a'..=b'z' | b'A'..=b'Z', b':', b'\\' | b'/', ..]
-    ) || s.contains('\0')
-        || !path
-            .file_name()
-            .is_some_and(|n| n.eq_ignore_ascii_case("iw4mp.exe"))
-    {
+    let Some(s) = path.to_str().filter(|_| names_game(path)) else {
         return false;
-    }
+    };
     let root = wide(format!("{}:\\", &s[..1]));
     matches!(unsafe { GetDriveTypeW(root.as_ptr()) }, 2 | 3)
 }
@@ -145,6 +149,17 @@ pub fn launch(uri: &str) -> Result<()> {
         uri == "steam://rungameid/10190" || crate::servers::valid_link(uri),
         "Invalid MW2 join request"
     );
+    start(uri).context("Steam is unavailable")
+}
+/// Opens a page of this project in the user's browser.
+pub fn browse(url: &str) -> Result<()> {
+    ensure!(
+        url.starts_with("https://github.com/kannuhbiz/MW2-Control/"),
+        "Unknown page"
+    );
+    start(url).context("No browser available")
+}
+fn start(uri: &str) -> Result<()> {
     let rc = unsafe {
         ShellExecuteW(
             null_mut(),
@@ -155,7 +170,7 @@ pub fn launch(uri: &str) -> Result<()> {
             SW_SHOWNORMAL,
         )
     };
-    ensure!(rc as usize > 32, "Steam is unavailable");
+    ensure!(rc as usize > 32, "Windows could not open this link");
     Ok(())
 }
 pub struct Owned(pub HANDLE);
@@ -186,13 +201,21 @@ pub fn legacy() -> bool {
         }
     }
 }
+#[derive(Clone, Copy, Debug)]
+pub struct Network {
+    pub clock: (u32, u32),
+    /// Delay of the newest snapshot, renewed with each one.
+    pub live: u32,
+    /// Last scoreboard reading. MW2 can leave it unchanged for minutes.
+    pub score: Option<u32>,
+}
 #[derive(Default)]
 pub struct Scan {
     pub count: usize,
     pub pid: u32,
     pub conflict: bool,
 }
-fn matches_name(value: &[u16], key: &[u8]) -> bool {
+pub fn matches_name(value: &[u16], key: &[u8]) -> bool {
     value.len() > key.len()
         && value[key.len()] == 0
         && value
@@ -546,6 +569,10 @@ impl Session {
         Some(self.variable(slot, name, Kind::Boolean)?.1 == 1)
     }
     fn clock(&self) -> Option<(u32, u32)> {
+        self.snapshot().map(|s| s.0)
+    }
+    /// The current snapshot's sequence, server time and measured delay in ms.
+    fn snapshot(&self) -> Option<((u32, u32), u32)> {
         let info = self.bytes::<16>(0x5c6828)?;
         let snap = ptr_at(&info, 8).checked_sub(self.base)?;
         if !matches!(snap, 0x5c6840 | 0x5fa230 | 0x5fa22c) {
@@ -557,13 +584,20 @@ impl Session {
             && c.1 > 0
             && (1..=18).contains(&u32at(&data, 12))
             && self.bytes::<16>(0x5c6828)? == info)
-            .then_some(c)
+            .then_some((c, u32at(&data, 0)))
     }
     pub fn frames(&self) -> Option<u32> {
         self.bytes::<4>(0x1d26654).map(u32::from_le_bytes)
     }
-    pub fn ping(&self) -> Option<((u32, u32), u32)> {
-        let c = self.clock()?;
+    pub fn network(&self) -> Option<Network> {
+        let (clock, live) = self.snapshot()?;
+        Some(Network {
+            clock,
+            live,
+            score: self.scoreboard(clock),
+        })
+    }
+    fn scoreboard(&self, c: (u32, u32)) -> Option<u32> {
         let id = u32::from_le_bytes(self.bytes(0x5c6810)?);
         let rows = u32::from_le_bytes(self.bytes(0x638920)?);
         if id >= 18 || !(1..=18).contains(&rows) {
@@ -573,7 +607,7 @@ impl Session {
             let b = self.bytes::<12>(0x638958 + 56 * i as usize)?;
             if u32at(&b, 0) == id {
                 let ping = u32at(&b, 8);
-                return ((1..999).contains(&ping) && self.clock()? == c).then_some((c, ping));
+                return ((1..999).contains(&ping) && self.clock()? == c).then_some(ping);
             }
         }
         None
@@ -724,9 +758,12 @@ pub struct Watcher {
     pub session: Option<Session>,
     pub phase: Phase,
     path: Option<PathBuf>,
-    retry: Option<(u32, Instant)>,
+    retry: Option<(u32, Instant, u8)>,
 }
 impl Watcher {
+    fn attach(&self, pid: u32) -> Result<Session> {
+        Session::attach(pid, self.path.as_deref().context("Missing path")?)
+    }
     pub fn panel_readback(&mut self) -> String {
         use std::fmt::Write;
         let mut text = (self.phase as usize).to_string();
@@ -790,20 +827,36 @@ impl Watcher {
             if !on {
                 return Phase::Off;
             }
-            if self
-                .retry
-                .is_some_and(|(pid, t)| pid == s.pid && t.elapsed().as_secs() < 12)
-            {
-                return Phase::Unavailable;
+            // The first look can catch the game while Windows is still loading it.
+            let state = |tries| {
+                if tries < 2 {
+                    Phase::Waiting
+                } else {
+                    Phase::Unavailable
+                }
+            };
+            let tries = match self.retry {
+                Some((pid, t, n)) if pid == s.pid => {
+                    if t.elapsed().as_secs() < if n < 2 { 3 } else { 12 } {
+                        return state(n);
+                    }
+                    n
+                }
+                _ => 0,
+            };
+            let mut found = self.attach(s.pid);
+            if found.is_err() {
+                // Installed, moved or its drive connected since the last look.
+                let path = find(p);
+                if path != self.path {
+                    self.path = path;
+                    found = self.attach(s.pid);
+                }
             }
-            let Ok(session) = self
-                .path
-                .as_deref()
-                .context("Missing path")
-                .and_then(|f| Session::attach(s.pid, f))
-            else {
-                self.retry = Some((s.pid, Instant::now()));
-                return Phase::Unavailable;
+            let Ok(session) = found else {
+                let tries = (tries + 1).min(2);
+                self.retry = Some((s.pid, Instant::now(), tries));
+                return state(tries);
             };
             self.session = Some(session);
             self.retry = None

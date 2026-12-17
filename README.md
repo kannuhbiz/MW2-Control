@@ -1,6 +1,6 @@
 # MW2 Control 2.0 · Modern Warfare 2 (2009) FPS unlocker, FOV changer and server browser
 
-**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.0.0/MW2-Control-v2.0.0-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
+**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.0/MW2-Control-v2.1.0-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
 MW2 Control is a free, open-source Windows app for **Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam**. Find a US lobby, save an FPS and field-of-view profile, show numeric ping, and play in a borderless window. Version 2.0 uses a lightweight Rust tray watcher. Closing the settings window releases the interface while the watcher stays ready.
 
@@ -32,7 +32,7 @@ The 144, 240 and 333 presets set a frame cap. The rate your PC achieves can vary
 | --- | --- |
 | Servers | Five MW2 US Dedi lobbies, player counts, maps, modes, open seats and Steam Quick Join |
 | Performance | Frame cap from 60 to 500 FPS, FOV, scale, minimum FOV, and a shortcut to match the saved refresh rate |
-| Overlay | Measured FPS, 1% low, frame time, scoreboard ping, jitter, two graphs and an FPS-only view |
+| Overlay | Measured FPS, 1% low where Windows allows frame timing, frame time, ping, jitter, two graphs and an FPS-only view |
 | HUD & ping | **Auto / Bars / Numbers**, bar count and interval, network graph, FPS counter, crosshair, teammate names, damage direction, hints and safe area |
 | Visuals | Glow, distortion, depth of field, fog, film effects, lighting, reflections, impact marks, casings and texture detail |
 | Game settings | Fullscreen, Borderless and Windowed modes, 16 other saved options, and recognized keyboard and mouse bindings |
@@ -62,6 +62,6 @@ The packaged build uses `python -I -B package.py` with Python 3.11 or later afte
 
 ## Privacy and credits
 
-Profiles and recent activity stay on your PC. The Servers tab fetches a [public status file](https://mw2.gtafpv.com/api/status.json) over HTTPS while the tab has focus. The server receives ordinary connection information such as your IP address. MW2 Control sends no profiles, player IDs, cookies or game data in that request. Steam handles joining. No website login is needed. Do not attach personal configuration files, backups or private logs to public issues.
+Profiles and recent activity stay on your PC. The Servers tab fetches a [public status file](https://mw2.gtafpv.com/api/status.json) over HTTPS while the tab has focus. The server receives ordinary connection information such as your IP address. MW2 Control sends no profiles, player IDs, cookies or game data in that request. The settings window asks GitHub for the newest release when it opens and when you choose **Check for updates**. GitHub receives the same ordinary connection information and the app version. **Settings → Automatic update check** turns the first one off. Steam handles joining. No website login is needed. Do not attach personal configuration files, backups or private logs to public issues.
 
 The original code is released under the [MIT License](LICENSE). [Lindra Market](https://github.com/PierroD/Market) was a feature reference. [Anders Blomqvist’s MW2 FPS Unlocker](https://github.com/andersblomqvist/mw2-fps-unlocker) provided a cross-check for FPS and FOV compatibility. Its [MIT notice](NOTICE.txt) is included. The game, its trademarks and its assets belong to their respective owners.

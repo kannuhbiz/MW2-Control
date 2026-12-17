@@ -227,7 +227,13 @@ impl Panel {
                         self.go(i)
                     }
                 }
-                ui.add_space((ui.available_height() - 133.).max(0.));
+                let newer = match &self.updates.status {
+                    Status::Available(_) if fr => Some("Mise à jour  ›".into()),
+                    Status::Available(r) => Some(format!("Update {}  ›", r.version)),
+                    _ => None,
+                };
+                let card_height = if newer.is_some() { 144. } else { 133. };
+                ui.add_space((ui.available_height() - card_height).max(0.));
                 ui.scope(|ui| {
                     card(c).fill(c.back).inner_margin(11).show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
@@ -237,7 +243,19 @@ impl Panel {
                             ui.label(
                                 Text::new(pick("Multiplayer|Multijoueur", fr)).font(weight(14.5)),
                             );
-                            note(ui, c, concat!("Rust   ·   ", env!("CARGO_PKG_VERSION")));
+                            if let Some(newer) = newer {
+                                if switch(ui, &newer, true, c, ui.available_width())
+                                    .on_hover_text(pick(
+                                        "Update available|Mise à jour disponible",
+                                        fr,
+                                    ))
+                                    .clicked()
+                                {
+                                    self.go(9)
+                                }
+                            } else {
+                                note(ui, c, concat!("Rust   ·   ", env!("CARGO_PKG_VERSION")));
+                            }
                             ui.add_space(6.);
                             let col = if self.legacy
                                 || matches!(
@@ -492,7 +510,7 @@ impl Panel {
                             edit = edit.custom_formatter(move |_, _| default.into());
                         }
                         if ui.add_sized([62., 26.], edit).on_hover_text(&tip).changed() {
-                            self.p.edited().set(d.key, n);
+                            self.p.edited().set(d.key, d.tidy(n));
                         }
                     } else {
                         let auto = pick("Game|Jeu", fr);
@@ -604,12 +622,17 @@ impl Panel {
                             ))
                             .changed()
                         {
-                            self.p.edited().set(d.key, n);
+                            self.p.edited().set(d.key, d.tidy(n));
                         }
                     });
                 });
-                if track(ui, c, egui::Slider::new(&mut n, d.lo..=d.hi).step_by(step)) {
-                    self.p.edited().set(d.key, n);
+                // The slider snaps to its step every frame, also when nobody touches it.
+                // Only take a value that is a step away from the one it was given.
+                let before = n;
+                if track(ui, c, egui::Slider::new(&mut n, d.lo..=d.hi).step_by(step))
+                    && (n - before).abs() > step * 0.51
+                {
+                    self.p.edited().set(d.key, d.tidy(n));
                 }
                 ui.horizontal(|ui| {
                     note(ui, c, &d.lo.to_string());

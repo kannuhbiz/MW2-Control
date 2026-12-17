@@ -280,6 +280,104 @@ fn compact_widgets_edit_the_correct_profile_and_slot() {
 }
 
 #[test]
+fn update_states_fit_and_lead_to_settings() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("run-test");
+    std::fs::create_dir_all(&dir).unwrap();
+    use crate::update::sample;
+    for fr in [false, true] {
+        let states = [
+            ("checking", Status::Checking),
+            ("latest", Status::Latest),
+            ("offer", Status::Available(sample("12.10.25", true))),
+            ("page", Status::Available(sample("12.10.25", false))),
+            (
+                "download",
+                Status::Downloading(sample("12.10.25", true), 45),
+            ),
+            ("installing", Status::Installing),
+            ("waiting", Status::Waiting),
+            ("failed", Status::Failed(crate::update::BROKEN)),
+        ];
+        for (name, status) in states {
+            let mut panel = Panel::make(
+                Prefs {
+                    french: fr,
+                    theme: fr as u8,
+                    ..Default::default()
+                },
+                true,
+            );
+            panel.go(9);
+            panel.updates.status = status;
+            let ctx = egui::Context::default();
+            let lang = if fr { "fr" } else { "en" };
+            let [w, h] = MIN_SIZE;
+            let file = dir.join(format!("update-{name}-{lang}.png"));
+            render(&ctx, &mut panel, w as u32, h as u32, 1., Some(file));
+            assert!(panel.body_overflow <= 0.5);
+        }
+    }
+    let ctx = egui::Context::default();
+    fonts(&ctx);
+    let mut panel = Panel::make(Prefs::default(), true);
+    panel.updates.status = Status::Available(sample("9.1.0", true));
+    click_text(&ctx, &mut panel, "Update 9.1.0  ›");
+    assert_eq!(panel.tab, 9);
+    // Unsaved edits come first. Nothing is downloaded in a test either way.
+    panel.p.edited().set(CAP, 333.);
+    click_text(&ctx, &mut panel, "Install");
+    assert!(panel.message.starts_with("Save or revert"));
+    assert!(matches!(panel.updates.status, Status::Available(_)));
+    let mut panel = Panel::make(Prefs::default(), true);
+    panel.go(9);
+    // Live changes and notifications come first on this page.
+    assert!(panel.p.checks_updates());
+    panel.p.enabled = false;
+    panel.p.notify = false;
+    click_text(&ctx, &mut panel, "On");
+    assert!(!panel.p.checks_updates() && panel.p != panel.saved);
+    let text = serde_json::to_string(&panel.p).unwrap();
+    assert!(text.contains("\"UpdateCheck\":false"));
+    panel.p.update_check = None;
+    assert!(
+        !serde_json::to_string(&panel.p)
+            .unwrap()
+            .contains("UpdateCheck")
+    );
+}
+
+#[test]
+fn an_untouched_slider_changes_nothing() {
+    let ctx = egui::Context::default();
+    fonts(&ctx);
+    for n in 50..=200 {
+        let mut p = Prefs::default();
+        p.edited().set("cg_fovScale", n as f64 / 100.);
+        p.edited().set("cg_fov", 80.5);
+        if p.validate().is_err() {
+            continue;
+        }
+        let file: Prefs = serde_json::from_slice(&serde_json::to_vec(&p).unwrap()).unwrap();
+        assert_eq!(file, p);
+        let mut panel = Panel::make(p, true);
+        for _ in 0..3 {
+            frame(&ctx, &mut panel, vec![]);
+        }
+        assert!(panel.p == panel.saved, "Scale {n} changed by itself");
+    }
+}
+#[test]
+fn saved_message_ends_with_the_next_edit() {
+    let ctx = egui::Context::default();
+    fonts(&ctx);
+    let mut panel = Panel::make(Prefs::default(), true);
+    panel.message = "Saved   /   Profile ready".into();
+    frame(&ctx, &mut panel, vec![]);
+    assert!(!panel.message.is_empty());
+    click_text(&ctx, &mut panel, "Numbers");
+    assert!(panel.message.is_empty() && panel.p != panel.saved);
+}
+#[test]
 fn close_preserves_unsaved_edits_and_closing_a_clean_panel_stops_the_feed() {
     let ctx = egui::Context::default();
     fonts(&ctx);

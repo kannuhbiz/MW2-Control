@@ -4,6 +4,7 @@ use crate::{
     model::*,
     servers::{self, Feed, Request},
     tray,
+    update::{Status, Updater},
 };
 use anyhow::{Context, Result, ensure};
 use eframe::egui::{
@@ -210,6 +211,8 @@ struct Panel {
     display_info: String,
     config: Option<Config>,
     feed: Feed,
+    updates: Updater,
+    looked: bool,
     console: Console,
     message: String,
     profile_name: String,
@@ -260,6 +263,8 @@ impl Panel {
             display_info: String::new(),
             config: None,
             feed: Feed::default(),
+            updates: Updater::default(),
+            looked: false,
             console: Console::default(),
             message: String::new(),
             profile_name: String::new(),
@@ -326,6 +331,9 @@ impl Panel {
                 None
             }
         };
+    }
+    fn dirty(&self) -> bool {
+        self.p != self.saved || self.config.as_ref().is_some_and(Config::changed)
     }
     fn reflect_live(&mut self, enabled: bool) {
         self.p.enabled = enabled;
@@ -468,12 +476,12 @@ impl Panel {
                 ui.label(Text::new(text).color(c.muted));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let quick = best.map_or_else(
-                        || "Quick join".into(),
+                        || pick("Quick join|Accès rapide", fr).into(),
                         |i| format!("{}  ·  {}", pick("Quick join|Accès", fr), servers::NAMES[i]),
                     );
                     if ui
                         .add_enabled(
-                            active && best.is_some() && !self.feed.busy(),
+                            active && best.is_some() && !self.feed.acting(),
                             egui::Button::new(Text::new(quick).color(INK).strong()).fill(GOLD),
                         )
                         .clicked()
@@ -482,7 +490,7 @@ impl Panel {
                     }
                     if ui
                         .add_enabled(
-                            active && !self.feed.busy(),
+                            active && !self.feed.acting(),
                             egui::Button::new(pick("Refresh|Actualiser", fr)),
                         )
                         .clicked()
@@ -495,7 +503,7 @@ impl Panel {
         for (i, name) in servers::NAMES.iter().enumerate() {
             let row = fleet.map(|f| &f.rows[i]);
             let live = fleet.is_some_and(|f| f.fresh(i));
-            let cap = if i == 4 { 17 } else { 16 };
+            let cap: u8 = if i == 4 { 17 } else { 16 };
             let players = row.filter(|_| live).and_then(|r| r.n);
             let open = fleet.and_then(|f| f.target(i)).is_some();
             let muted = c.muted;
@@ -543,6 +551,7 @@ impl Panel {
                                     "Loading" => "Chargement",
                                     "Offline" => "Hors ligne",
                                     "Lobby" => "Salon",
+                                    "Starting" => "Démarrage",
                                     _ => status,
                                 }
                             } else {
@@ -587,11 +596,16 @@ impl Panel {
                                     .strong(),
                                 );
                                 if live && let Some(seats) = row.and_then(|r| r.free) {
-                                    ui.label(
-                                        Text::new(format!("{} {}", seats, pick("open|libres", fr)))
-                                            .color(muted)
-                                            .size(11.),
-                                    );
+                                    let mut text = format!("{} {}", seats, pick("open|libres", fr));
+                                    // Seats taken by someone who is not in the match yet.
+                                    let held = cap.saturating_sub(players.unwrap_or(0) + seats);
+                                    if held > 0 {
+                                        text += &format!(
+                                            "   ·   {held} {}",
+                                            pick("reserved|réservées", fr)
+                                        );
+                                    }
+                                    ui.label(Text::new(text).color(muted).size(11.));
                                 }
                             });
                             let (r, _) = ui.allocate_exact_size(
@@ -617,7 +631,7 @@ impl Panel {
                     );
                     if ui
                         .add_enabled(
-                            active && open && !self.feed.busy(),
+                            active && open && !self.feed.acting(),
                             egui::Button::new(
                                 Text::new(pick(
                                     if row.is_some_and(|r| r.state == "Full") {
@@ -645,7 +659,7 @@ impl Panel {
             self.message = e.to_string()
         }
         ui.label(Text::new(pick("Refreshes every 4 seconds while focused. Join checks free seats again before opening Steam.|Actualisation toutes les 4 s au premier plan. Les places sont vérifiées avant l’ouverture de Steam.",fr)).color(c.muted).size(12.));
-        ui.label(&self.feed.message);
+        ui.label(pick(&self.feed.message, fr));
     }
     fn console_page(&mut self, ui: &mut Ui, c: Palette) {
         let fr = self.p.french;
@@ -1168,21 +1182,26 @@ impl Panel {
             note(ui,c,pick("Your saved profile applies automatically when MW2 is active. Turn this off to pause. Third-party tools can put a VAC account at risk.|Votre profil enregistré s’applique automatiquement en jeu. Désactivez cette option pour le suspendre. Les outils tiers peuvent exposer votre compte VAC à des sanctions.",fr));
             if self.legacy{ui.colored_label(c.amber,pick("Live changes are paused while MW2 Control v1 is running.|Modifications suspendues tant que la version 1 est ouverte.",fr));}
         });
-        row(c).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            line(ui, pick("Desktop notifications|Notifications", fr), |ui| {
-                if switch(
-                    ui,
-                    pick(if self.p.notify { "On|Oui" } else { "Off|Non" }, fr),
-                    self.p.notify,
-                    c,
-                    72.,
-                )
-                .clicked()
-                {
-                    self.p.notify = !self.p.notify;
-                }
-            });
+        ui.columns(2, |cols| {
+            let auto = self.p.checks_updates();
+            for (col, label, on) in [
+                (0, "Desktop notifications|Notifications", self.p.notify),
+                (1, "Automatic update check|Recherche de mises à jour", auto),
+            ] {
+                row(c).show(&mut cols[col], |ui| {
+                    ui.set_width(ui.available_width());
+                    line(ui, pick(label, fr), |ui| {
+                        let state = pick(if on { "On|Oui" } else { "Off|Non" }, fr);
+                        if switch(ui, state, on, c, 72.).clicked() {
+                            if col == 0 {
+                                self.p.notify = !on;
+                            } else {
+                                self.p.update_check = on.then_some(false);
+                            }
+                        }
+                    });
+                });
+            }
         });
         row(c).show(ui,|ui|{
             ui.set_width(ui.available_width());
@@ -1220,6 +1239,7 @@ impl Panel {
                 });
             });
         });
+        self.update_row(ui, c);
         note(
             ui,
             c,
@@ -1228,15 +1248,91 @@ impl Panel {
                 fr,
             ),
         );
-        note(
-            ui,
-            c,
-            concat!(
-                "MW2 Control   /   Rust ",
-                env!("CARGO_PKG_VERSION"),
-                "   ·   Steam 25374019"
-            ),
-        );
+        note(ui, c, "Rust   ·   Steam 25374019");
+    }
+    fn update_row(&mut self, ui: &mut Ui, c: Palette) {
+        let fr = self.p.french;
+        let mut text = concat!("MW2 Control ", env!("CARGO_PKG_VERSION")).to_string();
+        let mut say = |s: &str| text = format!("{text}   ·   {}", pick(s, fr));
+        match &self.updates.status {
+            Status::Idle => {}
+            Status::Checking => say("Checking GitHub…|Connexion à GitHub…"),
+            Status::Latest => say("Up to date|À jour"),
+            Status::Available(r) if fr => text = format!("Version {} disponible", r.version),
+            Status::Available(r) => text = format!("Version {} is available", r.version),
+            Status::Downloading(r, n) => {
+                text = format!(
+                    "{} {}   ·   {n} %",
+                    pick("Downloading|Téléchargement de", fr),
+                    r.version
+                )
+            }
+            Status::Installing => {
+                text = pick(
+                    "Installing. The new version opens by itself.|Installation. La nouvelle version s’ouvrira seule.",
+                    fr,
+                )
+                .into()
+            }
+            Status::Waiting => {
+                text = pick(
+                    "Update ready. It installs after you close MW2 and this window.|Mise à jour prête. Fermez MW2 et cette fenêtre pour l’installer.",
+                    fr,
+                )
+                .into()
+            }
+            Status::Failed(why) => text = pick(why, fr).into(),
+        }
+        let offer = match &self.updates.status {
+            Status::Available(r) => Some(r.installable()),
+            _ => None,
+        };
+        let reserve = match offer {
+            Some(true) => 220.,
+            _ if self.updates.busy() => 0.,
+            _ => 190.,
+        };
+        row(c).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            right(ui, &text, &text, reserve, |ui| {
+                let mut page = false;
+                match offer {
+                    Some(true) => {
+                        if action(ui, pick("Install|Installer", fr)) {
+                            if self.dirty() {
+                                self.message = pick(
+                                    "Save or revert your changes first.|Enregistrez ou annulez d’abord vos modifications.",
+                                    fr,
+                                )
+                                .into();
+                            } else if !self.test {
+                                self.updates.install(ui.ctx());
+                            }
+                        }
+                        page = ui.button(pick("What’s new|Nouveautés", fr)).clicked();
+                    }
+                    Some(false) => {
+                        page = action(ui, pick("Open download page|Page de téléchargement", fr))
+                    }
+                    None if self.updates.busy() => {}
+                    None => {
+                        if ui
+                            .button(pick("Check for updates|Rechercher une mise à jour", fr))
+                            .clicked()
+                            && !self.test
+                        {
+                            self.updates.check(ui.ctx(), false);
+                        }
+                    }
+                }
+                if page
+                    && !self.test
+                    && let Err(e) = self.updates.page()
+                {
+                    self.message = e.to_string();
+                }
+            });
+        });
     }
     fn confirm(&mut self, ctx: &egui::Context) {
         let fr = self.p.french;
@@ -1313,6 +1409,14 @@ impl Panel {
         }
     }
     fn paint(&mut self, ctx: &egui::Context) {
+        let (before, said) = (self.p.clone(), self.message.clone());
+        self.compose(ctx);
+        // "Saved" stops being true with the next edit.
+        if self.p != before && self.message == said {
+            self.message.clear();
+        }
+    }
+    fn compose(&mut self, ctx: &egui::Context) {
         let c = self.appearance(ctx);
         let (focus, minimized) =
             ctx.input(|i| (i.focused, i.viewport().minimized.unwrap_or(false)));
@@ -1320,9 +1424,7 @@ impl Panel {
         let closing = ctx.input(|i| i.viewport().close_requested());
         if closing {
             self.feed.stop();
-            if !self.permit_close
-                && (self.p != self.saved || self.config.as_ref().is_some_and(Config::changed))
-            {
+            if !self.permit_close && self.dirty() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.confirm_file = None;
                 self.switch_page = None;
@@ -1347,7 +1449,17 @@ impl Panel {
                 (self.status, self.readback) = tray::state();
                 self.legacy = game::legacy();
             }
+            if tray::updates_wanted() {
+                self.go(9);
+                self.updates.check(ctx, false);
+            }
             ctx.request_repaint_after(Duration::from_secs(2));
+        }
+        if !self.test {
+            if !std::mem::replace(&mut self.looked, true) && self.p.checks_updates() {
+                self.updates.check(ctx, true);
+            }
+            self.updates.tick(ctx, self.dirty());
         }
         if focused
             && !self.test

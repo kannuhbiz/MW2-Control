@@ -26,6 +26,14 @@ const TRAY: u32 = WM_APP + 10;
 const READBACK: u32 = WM_APP + 11;
 const CANCEL_QUIT: u32 = WM_APP + 12;
 const PANEL_CLOSED: u32 = WM_APP + 13;
+const UPDATES: &str = r"Local\MW2Control.Rust.Updates";
+/// The tray menu asks the settings window for an update check, whether it was open or not.
+pub fn updates_wanted() -> bool {
+    unsafe {
+        Owned::new(OpenEventW(PROCESS_SYNCHRONIZE, 0, wide(UPDATES).as_ptr()))
+            .is_ok_and(|e| WaitForSingleObject(e.0, 0) == WAIT_OBJECT_0)
+    }
+}
 pub fn editor_event(closed: bool) {
     unsafe {
         let h = owner();
@@ -34,6 +42,8 @@ pub fn editor_event(closed: bool) {
         }
     }
 }
+// Explorer sends this one straight to the window procedure, so the message loop never sees it.
+static TASKBAR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 fn owner() -> HWND {
     unsafe { FindWindowW(wide(CLASS).as_ptr(), null()) }
 }
@@ -130,6 +140,10 @@ unsafe extern "system" fn procedure(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
                 PostQuitMessage(0);
                 0
             }
+            _ if msg != 0 && msg == TASKBAR.load(std::sync::atomic::Ordering::Relaxed) => {
+                PostThreadMessageW(GetCurrentThreadId(), msg, 0, 0);
+                0
+            }
             _ => DefWindowProcW(h, msg, w, l),
         }
     }
@@ -153,6 +167,7 @@ fn menu(h: HWND, p: &Prefs) -> i32 {
                     "Enable live profile|Activer le profil"
                 },
             ),
+            (5, "Check for updates|Rechercher une mise à jour"),
             (4, "Exit|Quitter"),
         ] {
             if id == 4 {
@@ -183,7 +198,9 @@ fn open(child: &mut Option<Child>) -> Result<()> {
             let win = FindWindowW(null(), wide(PANEL).as_ptr());
             let mut pid = 0;
             if !win.is_null() && GetWindowThreadProcessId(win, &mut pid) != 0 && pid == p.id() {
-                ShowWindow(win, SW_RESTORE);
+                if IsIconic(win) != 0 {
+                    ShowWindow(win, SW_RESTORE);
+                }
                 SetForegroundWindow(win);
             }
         }
@@ -283,7 +300,10 @@ fn child_pid(pid: u32) -> Result<Option<u32>> {
             "Cannot check the old settings window"
         );
         loop {
-            if proc.th32ParentProcessID == pid {
+            // Steam is a child too when it was started from the tray menu.
+            if proc.th32ParentProcessID == pid
+                && game::matches_name(&proc.szExeFile, b"MW2Control.exe")
+            {
                 return Ok(Some(proc.th32ProcessID));
             }
             if Process32NextW(snapshot.0, &mut proc) == 0 {
@@ -415,6 +435,8 @@ fn acquire(name: &str, manual: bool) -> Result<Option<Owned>> {
             known && (!game::closed() || !request_editor_close(pid, &old)? || !game::closed()),
         ) {
             Handoff::Reopen => {
+                // Only the program the user just started may pass on the foreground.
+                AllowSetForegroundWindow(pid);
                 ensure!(
                     PostMessageW(hwnd, SHOW, 0, 0) != 0,
                     "Unable to reopen MW2 Control"
@@ -449,6 +471,46 @@ fn acquire(name: &str, manual: bool) -> Result<Option<Owned>> {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn explorer_restart_reaches_the_message_loop() {
+    unsafe {
+        let class = wide("MW2Control.Rust.TaskbarTest");
+        let wc = WNDCLASSW {
+            hInstance: GetModuleHandleW(null()),
+            lpszClassName: class.as_ptr(),
+            lpfnWndProc: Some(procedure),
+            ..Default::default()
+        };
+        assert_ne!(RegisterClassW(&wc), 0);
+        let h = CreateWindowExW(
+            WS_EX_TOOLWINDOW,
+            class.as_ptr(),
+            null(),
+            0,
+            0,
+            0,
+            0,
+            0,
+            null_mut(),
+            null_mut(),
+            wc.hInstance,
+            null(),
+        );
+        assert!(!h.is_null());
+        // A private message name. The real one would reach every window on the desktop.
+        let id = RegisterWindowMessageW(wide("MW2Control.Rust.TaskbarTest").as_ptr());
+        let mut msg = MSG::default();
+        SendMessageW(h, id, 0, 0);
+        assert_eq!(PeekMessageW(&mut msg, null_mut(), id, id, PM_REMOVE), 0);
+        TASKBAR.store(id, std::sync::atomic::Ordering::Relaxed);
+        SendMessageW(h, id, 0, 0);
+        assert_ne!(PeekMessageW(&mut msg, null_mut(), id, id, PM_REMOVE), 0);
+        assert_eq!(msg.message, id);
+        TASKBAR.store(0, std::sync::atomic::Ordering::Relaxed);
+        DestroyWindow(h);
+    }
+}
 #[cfg(test)]
 #[test]
 fn only_replace_a_known_idle_older_watcher() {
@@ -510,7 +572,10 @@ pub fn run(show: bool, bench: bool) -> Result<()> {
         let mut exiting = false;
         let mut idle = IdleGate::default();
         let taskbar = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
+        TASKBAR.store(taskbar, std::sync::atomic::Ordering::Relaxed);
+        let updates = Owned::new(CreateEventW(null(), 0, 0, wide(UPDATES).as_ptr()))?;
         if !bench {
+            crate::install::tidy();
             icon(h, NIM_ADD, "Starting", false);
             if show {
                 open(&mut child)?;
@@ -633,6 +698,10 @@ pub fn run(show: bool, bench: bool) -> Result<()> {
             if bench {
                 continue;
             }
+            if action == 5 {
+                SetEvent(updates.0);
+                action = 1;
+            }
             match action {
                 1 => {
                     if open(&mut child).is_err() {
@@ -651,7 +720,10 @@ pub fn run(show: bool, bench: bool) -> Result<()> {
                         icon(
                             h,
                             NIM_MODIFY,
-                            "Could not save the live setting. Check your profile.",
+                            pick(
+                                "Could not save the live setting. Check your profile.|Réglage non enregistré. Vérifiez votre profil.",
+                                prefs.french,
+                            ),
                             true,
                         );
                     }
@@ -678,7 +750,10 @@ pub fn run(show: bool, bench: bool) -> Result<()> {
                             icon(
                                 h,
                                 NIM_MODIFY,
-                                "Settings are still starting. Try Exit again in a moment.",
+                                pick(
+                                    "Settings are still starting. Try Exit again in a moment.|Les préférences démarrent. Réessayez dans un instant.",
+                                    prefs.french,
+                                ),
                                 true,
                             );
                         }

@@ -1,4 +1,4 @@
-# MW2 Control • 2.0.0
+# MW2 Control • 2.1.0
 
 MW2 Control is a Rust desktop client for the Steam edition of Modern Warfare 2 Multiplayer (2009) on Windows x64. It includes FPS and FOV profiles, a compact HUD and overlay editor, a browser for the five MW2 US Dedi lobbies, and a searchable console reference.
 
@@ -8,7 +8,7 @@ MW2 Control is a Rust desktop client for the Steam edition of Modern Warfare 2 M
 
 1. Close MW2, save any edits and exit the older C# watcher if you use it. Extract the ZIP and run `MW2Control.exe` once. No administrator rights or .NET installation are required.
 2. The first launch installs the app for the current user in `%LOCALAPPDATA%\Programs\MW2 Control`. It creates a Start menu shortcut and enables a single tray watcher at Windows sign-in. **Settings → Start with Windows** changes that preference immediately. Downloading the file alone makes no change. The optional `--install-after-game` command waits for the current MW2 process and an open settings panel to close before running a one-time update. A new game launching during that wait blocks the update. It creates no scheduled task.
-3. To update, run the new executable. Setup checks the installed copy, replaces a recognized version in place and retains the startup choice. It requests a normal close of older versions and honors unsaved-edit prompts. If the old app stays open, save and close it before retrying. An unexpected existing file, shortcut or newer installation blocks replacement. Other personal files and downloaded ZIPs are left alone.
+3. To update, open **Settings → Check for updates** or the same entry in the tray menu, then choose **Install**. The app downloads `MW2Control.exe` from the newest GitHub release into `%LOCALAPPDATA%\MW2Control-Rust\update`, keeps it only if its size and SHA-256 match the release, and runs it as the installer. With MW2 open it waits for the game and the settings panel to close. Afterwards the downloaded installer, the previous program file and recognized 1.x program files in the install folder are removed. The settings panel also looks for a newer release once when it opens. **Settings → Automatic update check** turns that off. Running a downloaded executable by hand works as before. Setup checks the installed copy, replaces a recognized version in place and retains the startup choice. It requests a normal close of older versions and honors unsaved-edit prompts. If the old app stays open, save and close it before retrying. An unexpected existing file, shortcut or newer installation blocks replacement. Other personal files and downloaded ZIPs are left alone.
 4. Open **MW2 Control** from Start or the tray. **X** releases the settings panel and leaves the watcher in the tray. **Right-click tray icon → Exit** closes both. Unsaved edits require confirmation. Restarting MW2 resets any session-only settings that could not safely be restored.
 5. To remove the app, turn off **Start with Windows**, exit through the tray, and remove the installed program and Start menu shortcut. Your settings stay in `%LOCALAPPDATA%\MW2Control-Rust` unless you choose to remove them separately.
 
@@ -22,9 +22,10 @@ The default panel is 960 × 640. Open **Visuals** or **HUD & ping** for compact 
 
 - A Win32 tray watcher and a separate Rust settings panel share one executable. The panel is launched on demand and exits on close. With live mode disabled the watcher needs no recurring game timer.
 - Live mode uses one process snapshot per check. It waits for stable foreground play, stops changes during transitions, checks the display setting again before changing it and pauses on the known HUD fault. Selection, conflict and profile checks run locally.
+- The update check and download run only in the settings panel, over HTTPS to GitHub and its file servers. Other redirects are refused. The watcher never uses the network.
 - The panel uses egui and OpenGL. The Servers view fetches the public status URL only while focused. Leaving the page, minimizing or switching away drops the worker and cancels a pending join. Quick Join rechecks the lobby before opening Steam. The list is read-only until you click Join.
 - The Console shows the visible portion of a 1,777-entry reference and delays search until typing pauses. Only the 29 supported controls accept edits. Key reassignment, display modes and supported config changes are reviewed before saving. Editing the game config requires a closed game. The same file and backup convention as v1 is used for those explicit changes.
-- Overlay frame timing uses a process-filtered Windows event session. If unavailable the game frame counter is the fallback. The 1% low readout needs a frame timing stream. Ping uses the local scoreboard reading. No frame captures are written. Ctrl + Shift + F8 is the default visibility shortcut.
+- Overlay frame timing uses a process-filtered Windows event session. If unavailable the game frame counter is the fallback. The 1% low readout needs a frame timing stream and is hidden without one. Ping shows the local scoreboard reading. The ping graph and jitter use the delay the game measures for each snapshot. No frame captures are written. Ctrl + Shift + F8 is the default visibility shortcut.
 
 ## Build and verify
 
@@ -36,6 +37,6 @@ cargo test --release --locked
 cargo clippy --release --locked --all-targets --all-features -- -D warnings
 ~~~
 
-The output is `target\release\MW2Control.exe`. Tests generate offline views and temporary game files only under `run-test`. `--check` reads the existing profile and game configuration and writes `check-results.txt` to the current directory. `--check-servers` additionally checks the public list once without joining. `--idle-test` runs a short hidden process-detection probe without a tray icon or live writes, then exits. The optional `bench-panel` feature enables a separate offscreen rendering benchmark for development. The default build excludes it.
+The output is `target\release\MW2Control.exe`. Tests generate offline views and temporary game files only under `run-test`. `--check` reads the existing profile and game configuration and writes `check-results.txt` to the current directory. `--check-servers` additionally checks the public list once without joining. One ignored test, `the_real_release_page_answers`, reads the public release page on GitHub when run by name. `--idle-test` runs a short hidden process-detection probe without a tray icon or live writes, then exits. The optional `bench-panel` feature enables a separate offscreen rendering benchmark for development. The default build excludes it.
 
 The project uses the MIT license. See `LICENSE` and `NOTICE.txt` for acknowledgements. Dependency notices accompany the Windows release.

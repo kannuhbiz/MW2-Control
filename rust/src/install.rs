@@ -20,11 +20,12 @@ use windows::{
 };
 use windows_sys::Win32::{
     Foundation::{ERROR_ALREADY_EXISTS, GetLastError},
-    System::Threading::CreateMutexW,
+    System::Threading::{CreateMutexW, OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE as SYNCHRONIZE},
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const LINK: &str = "MW2 Control.lnk";
+const PENDING: &str = r"Local\MW2Control.Rust.PendingInstall";
 const OLD: &[&str] = &[
     "D961EB1E644B5E182E4DCB3CA13FA63CA4DD7E5D17DADDDC7657EBCB8F30E75A",
     "6111D2510BE458AF2983FC2D12259BC3F41BE9E5D91650787DAE4C64ED904039",
@@ -88,10 +89,7 @@ fn decoded(b: &[u16]) -> Result<String> {
             .context("Shortcut too long")?],
     )?)
 }
-fn shortcut_matches(file: &Path, exe: &Path, args: &str) -> Result<bool> {
-    if !safe(file)? {
-        return Ok(false);
-    }
+fn read_link(file: &Path) -> Result<(PathBuf, String)> {
     let _apt = Com::new()?;
     unsafe {
         let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
@@ -101,13 +99,38 @@ fn shortcut_matches(file: &Path, exe: &Path, args: &str) -> Result<bool> {
         let mut argv = [0; 4096];
         link.GetPath(&mut path, null_mut(), SLGP_RAWPATH.0 as u32)?;
         link.GetArguments(&mut argv)?;
-        ensure!(
-            decoded(&path)?.eq_ignore_ascii_case(&exe.to_string_lossy()) && decoded(&argv)? == args,
-            "A different shortcut already uses {}",
-            file.display()
-        );
+        Ok((decoded(&path)?.into(), decoded(&argv)?))
     }
+}
+fn shortcut_matches(file: &Path, exe: &Path, args: &str) -> Result<bool> {
+    if !safe(file)? {
+        return Ok(false);
+    }
+    let (path, argv) = read_link(file)?;
+    ensure!(
+        path.as_os_str().eq_ignore_ascii_case(exe) && argv == args,
+        "A different shortcut already uses {}",
+        file.display()
+    );
     Ok(true)
+}
+/// The sign-in shortcut a 1.x copy made for the folder it was unpacked in. It is ours to
+/// replace if that copy is a known release or no longer there.
+fn earlier_startup(file: &Path) -> Result<Option<Vec<u8>>> {
+    if !safe(file)? {
+        return Ok(None);
+    }
+    let (path, args) = read_link(file)?;
+    let ours = args == "--watch"
+        && path.is_absolute()
+        && path
+            .file_name()
+            .is_some_and(|n| n.eq_ignore_ascii_case("MW2Control.exe"))
+        && match tray::fingerprint(&path) {
+            Ok(hash) => OLD.contains(&hash.as_str()) || tray::known_preview(&hash),
+            Err(_) => !path.exists(),
+        };
+    ours.then(|| read_bounded(file, 64 * 1024)).transpose()
 }
 fn write_link(file: &Path, exe: &Path, args: &str) -> Result<()> {
     if shortcut_matches(file, exe, args)? {
@@ -163,6 +186,9 @@ fn destination() -> Result<PathBuf> {
         .join("MW2 Control")
         .join("MW2Control.exe"))
 }
+fn rollback(exe: &Path) -> PathBuf {
+    exe.with_added_extension("install-rollback")
+}
 fn record(exe: &Path) -> PathBuf {
     exe.with_file_name("install-version.txt")
 }
@@ -194,6 +220,58 @@ fn managed(path: &Path, hash: &str) -> Result<bool> {
 pub fn installed_earlier(path: &Path, hash: &str) -> bool {
     destination().is_ok_and(|exe| exe == path && managed(&exe, hash).unwrap_or(false))
 }
+/// An update is waiting for the game to close.
+pub fn pending() -> bool {
+    unsafe {
+        let h = OpenMutexW(SYNCHRONIZE, 0, wide(PENDING).as_ptr());
+        game::Owned::new(h).is_ok()
+    }
+}
+/// Removes what an update leaves behind: the downloaded installer, the previous program and
+/// the 1.x programs that older installers kept next to it. Runs once after the watcher
+/// starts and gives a closing window or installer half a minute.
+pub fn tidy() {
+    let Ok(exe) = destination() else { return };
+    if std::env::current_exe().is_ok_and(|here| here == exe) {
+        std::thread::spawn(move || {
+            for _ in 0..10 {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                if clean(&exe, &crate::update::folder()).unwrap_or(true) {
+                    break;
+                }
+            }
+        });
+    }
+}
+/// True when nothing is left to do. Only files with known contents are removed.
+fn clean(exe: &Path, downloads: &Path) -> Result<bool> {
+    let hash = tray::fingerprint(exe)?;
+    ensure!(managed(exe, &hash)?, "Not a finished installation");
+    let mut done = true;
+    let mut remove = |file: &Path| done &= fs::remove_file(file).is_ok();
+    let previous = rollback(exe);
+    if safe(&previous)? {
+        remove(&previous);
+    }
+    let installer = crate::update::program(downloads);
+    if safe(&installer)? && tray::fingerprint(&installer)? == hash {
+        remove(&installer);
+        let _ = fs::remove_dir(downloads);
+    }
+    for entry in fs::read_dir(exe.parent().context("Missing install path")?)? {
+        let file = entry?.path();
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        let name = name.to_ascii_lowercase();
+        if name.starts_with("mw2control.exe.")
+            && name.ends_with(".bak")
+            && safe(&file)?
+            && tray::fingerprint(&file).is_ok_and(|h| OLD.contains(&h.as_str()))
+        {
+            remove(&file);
+        }
+    }
+    Ok(done)
+}
 fn enabled(first: bool, existing: bool) -> bool {
     first || existing
 }
@@ -206,6 +284,7 @@ struct Plan {
     was_start: bool,
     enable: bool,
     legacy_entry: Option<String>,
+    earlier: Option<Vec<u8>>,
 }
 impl Plan {
     fn prepare(exe: PathBuf) -> Result<Self> {
@@ -229,7 +308,13 @@ impl Plan {
         let menu = known(&FOLDERID_Programs)?.join(LINK);
         let start = known(&FOLDERID_Startup)?.join(LINK);
         let was_menu = shortcut_matches(&menu, &exe, "")?;
-        let was_start = shortcut_matches(&start, &exe, "--watch")?;
+        let (was_start, earlier) = match shortcut_matches(&start, &exe, "--watch") {
+            Ok(yes) => (yes, None),
+            Err(e) => match earlier_startup(&start)? {
+                Some(link) => (false, Some(link)),
+                None => return Err(e),
+            },
+        };
         let legacy_entry = tray::old_startup();
         if let Some(entry) = &legacy_entry {
             let path = entry
@@ -245,7 +330,10 @@ impl Plan {
                 "Unrecognized old Rust startup target. No changes made."
             );
         }
-        let enable = enabled(!has_receipt, was_start || legacy_entry.is_some());
+        let enable = enabled(
+            !has_receipt,
+            was_start || legacy_entry.is_some() || earlier.is_some(),
+        );
         Ok(Self {
             exe,
             menu,
@@ -255,6 +343,7 @@ impl Plan {
             was_start,
             enable,
             legacy_entry,
+            earlier,
         })
     }
 
@@ -266,8 +355,17 @@ impl Plan {
         } else {
             None
         };
-        let rollback = self.exe.with_added_extension("install-rollback");
-        ensure!(!safe(&rollback)?, "An unfinished installation needs review");
+        let rollback = rollback(&self.exe);
+        if safe(&rollback)? {
+            // Left over when the previous version was still open at the end of an update.
+            // Only a finished one has a receipt that fits the installed program.
+            ensure!(
+                old.is_some_and(|hash| managed(&self.exe, hash).unwrap_or(false)),
+                "An unfinished installation needs review"
+            );
+            fs::remove_file(&rollback)
+                .context("An older MW2 Control window is still open. Close it and try again")?;
+        }
         let data = read_bounded(source, 64 * 1024 * 1024)?;
         ensure!(
             safe(&self.exe)? == old.is_some()
@@ -289,6 +387,9 @@ impl Plan {
             if !self.was_menu {
                 write_link(&self.menu, &self.exe, "")?;
             }
+            if self.earlier.is_some() {
+                fs::remove_file(&self.start)?;
+            }
             if self.enable && !self.was_start {
                 write_link(&self.start, &self.exe, "--watch")?;
             }
@@ -305,6 +406,11 @@ impl Plan {
             {
                 fs::remove_file(&self.start)?;
             }
+            if let Some(link) = &self.earlier
+                && !self.start.exists()
+            {
+                fs::write(&self.start, link)?;
+            }
             if !self.was_menu && shortcut_matches(&self.menu, &self.exe, "").unwrap_or(false) {
                 fs::remove_file(&self.menu)?;
             }
@@ -320,8 +426,9 @@ impl Plan {
             }
             return Err(error);
         }
+        // The new version is in place. A copy that is still in use goes with the next update.
         if old.is_some() {
-            fs::remove_file(rollback)?;
+            let _ = fs::remove_file(rollback);
         }
         Ok(())
     }
@@ -336,11 +443,7 @@ pub fn after_game() -> Result<()> {
         System::Threading::{INFINITE, OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject},
     };
     let _pending = unsafe {
-        let h = CreateMutexW(
-            null_mut(),
-            0,
-            wide(r"Local\MW2Control.Rust.PendingInstall").as_ptr(),
-        );
+        let h = CreateMutexW(null_mut(), 0, wide(PENDING).as_ptr());
         let taken = GetLastError() == ERROR_ALREADY_EXISTS;
         let handle = game::Owned::new(h)?;
         ensure!(!taken, "An update is already pending");
@@ -403,6 +506,7 @@ pub fn launch(show: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::windows::fs::OpenOptionsExt;
     fn fixture(suffix: &str) -> Result<(PathBuf, Plan)> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("run-test")
@@ -418,6 +522,7 @@ mod tests {
             was_start: false,
             was_menu: false,
             legacy_entry: None,
+            earlier: None,
         };
         Ok((root, plan))
     }
@@ -450,6 +555,101 @@ mod tests {
         assert!(!plan.exe.with_added_extension("install-rollback").exists());
         fs::write(record(&plan.exe), format!("99.1.0 {next}"))?;
         assert!(managed(&plan.exe, &next).is_err());
+        Ok(())
+    }
+    #[test]
+    fn startup_link_of_an_unpacked_copy_is_replaced_or_restored() -> Result<()> {
+        let (root, mut plan) = fixture("startup")?;
+        let source = root.join("new.exe");
+        fs::write(&source, b"new version")?;
+        let hash = tray::fingerprint(&source)?;
+        // The unpacked 1.x folder is gone. Its link is ours.
+        write_link(
+            &plan.start,
+            &root.join("unpacked\\MW2Control.exe"),
+            "--watch",
+        )?;
+        assert!(shortcut_matches(&plan.start, &plan.exe, "--watch").is_err());
+        let link = earlier_startup(&plan.start)?;
+        assert!(link.is_some());
+        plan.earlier = link.clone();
+        assert!(plan.apply(&source, "not-the-fingerprint").is_err());
+        assert_eq!(Some(fs::read(&plan.start)?), link);
+        fs::remove_file(&plan.exe)?;
+        plan.apply(&source, &hash)?;
+        assert!(shortcut_matches(&plan.start, &plan.exe, "--watch")?);
+        // Anything else in that place stays untouched.
+        fs::remove_file(&plan.start)?;
+        write_link(&plan.start, &source, "--watch")?;
+        assert!(earlier_startup(&plan.start)?.is_none());
+        fs::remove_file(&plan.start)?;
+        let other = root.join("MW2Control.exe");
+        assert!(other.exists() && !OLD.contains(&hash.as_str()));
+        write_link(&plan.start, &other, "--watch")?;
+        assert!(earlier_startup(&plan.start)?.is_none());
+        Ok(())
+    }
+    #[test]
+    fn leftover_of_a_finished_update_does_not_block_the_next() -> Result<()> {
+        let (root, mut plan) = fixture("leftover")?;
+        let source = root.join("new.exe");
+        fs::write(&source, b"one")?;
+        let one = tray::fingerprint(&source)?;
+        plan.apply(&source, &one)?;
+        let left = plan.exe.with_added_extension("install-rollback");
+        fs::write(&left, b"older still")?;
+        fs::write(&source, b"two")?;
+        let two = tray::fingerprint(&source)?;
+        plan.was_menu = true;
+        plan.was_start = true;
+        plan.old = Some(one);
+        plan.apply(&source, &two)?;
+        assert!(managed(&plan.exe, &two)? && !left.exists());
+        // Without a fitting receipt the update did not finish. Leave that to the user.
+        fs::write(&left, b"older still")?;
+        fs::write(&plan.exe, b"half done")?;
+        plan.old = Some(tray::fingerprint(&plan.exe)?);
+        assert!(plan.apply(&source, &two).is_err());
+        assert_eq!(fs::read(&left)?, b"older still");
+        Ok(())
+    }
+    #[test]
+    fn a_finished_update_removes_only_old_versions_it_knows() -> Result<()> {
+        let (root, mut plan) = fixture("tidy")?;
+        let downloads = root.join("update");
+        let source = crate::update::program(&downloads);
+        fs::create_dir_all(&downloads)?;
+        fs::write(&source, b"one")?;
+        let one = tray::fingerprint(&source)?;
+        plan.apply(&source, &one)?;
+        // The download of the next version stays until that version is installed.
+        fs::write(&source, b"two")?;
+        let two = tray::fingerprint(&source)?;
+        assert!(clean(&plan.exe, &downloads)? && source.exists());
+        plan.was_menu = true;
+        plan.was_start = true;
+        plan.old = Some(one);
+        plan.apply(&source, &two)?;
+        let left = rollback(&plan.exe);
+        let mine = root.join("MW2Control.exe.mine.bak");
+        let folder = root.join("MW2Control.exe.folder.bak");
+        fs::write(&left, b"one")?;
+        fs::write(&mine, b"a copy of the user")?;
+        fs::create_dir_all(&folder)?;
+        let open = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .open(&left)?;
+        assert!(!clean(&plan.exe, &downloads)? && left.exists());
+        drop(open);
+        assert!(clean(&plan.exe, &downloads)?);
+        assert!(!left.exists() && !downloads.exists());
+        assert!(mine.exists() && folder.exists() && managed(&plan.exe, &two)?);
+        assert!(shortcut_matches(&plan.start, &plan.exe, "--watch")?);
+        // An update that did not finish keeps its way back.
+        fs::write(&left, b"one")?;
+        fs::write(&plan.exe, b"half done")?;
+        assert!(clean(&plan.exe, &downloads).is_err() && left.exists());
         Ok(())
     }
     #[test]

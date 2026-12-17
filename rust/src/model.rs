@@ -66,6 +66,15 @@ impl Field {
     pub fn native(&self) -> bool {
         !matches!(self.key, FPS | NET)
     }
+    /// Two decimals at most, and whole numbers where the game wants them.
+    pub fn tidy(&self, n: f64) -> f64 {
+        let n = if self.kind == Kind::Float {
+            (n * 100.).round() / 100.
+        } else {
+            n.round()
+        };
+        n.clamp(self.lo, self.hi)
+    }
     pub fn pack(&self, n: f64) -> u32 {
         if self.kind == Kind::Float {
             (n as f32).to_bits()
@@ -271,6 +280,9 @@ pub struct Prefs {
     // it existed, without manufacturing consent or gating the new switch.
     #[serde(rename = "Confirmed", skip_serializing_if = "Option::is_none")]
     pub legacy_confirmation: Option<bool>,
+    // Saved only when switched off, so a file from this version still opens in 2.0.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_check: Option<bool>,
     pub active: usize,
     pub profiles: Vec<Profile>,
 }
@@ -285,6 +297,7 @@ impl Default for Prefs {
             enabled: true,
             game_path: String::new(),
             legacy_confirmation: None,
+            update_check: None,
             active: 0,
             profiles: (0..4).map(Profile::preset).collect(),
         }
@@ -299,6 +312,9 @@ impl Prefs {
     }
     pub fn live_active(&self) -> bool {
         self.enabled && !self.current().values.is_empty()
+    }
+    pub fn checks_updates(&self) -> bool {
+        self.update_check != Some(false)
     }
     pub fn current(&self) -> &Profile {
         &self.profiles[self.active]
@@ -336,7 +352,7 @@ impl Prefs {
             "Invalid preferences"
         );
         ensure!(
-            self.game_path.is_empty() || crate::game::local(Path::new(&self.game_path)),
+            self.game_path.is_empty() || crate::game::names_game(Path::new(&self.game_path)),
             "Choose a local iw4mp.exe"
         );
         let o = &self.overlay;

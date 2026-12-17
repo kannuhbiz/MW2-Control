@@ -10,6 +10,7 @@ mod servers;
 mod tests;
 mod tray;
 mod ui;
+mod update;
 
 fn run() -> anyhow::Result<()> {
     let arg = std::env::args().nth(1).unwrap_or_default();
@@ -67,7 +68,14 @@ fn run() -> anyhow::Result<()> {
 }
 fn main() {
     if let Err(e) = run() {
-        if matches!(std::env::args().nth(1).as_deref(), None | Some("--panel")) {
+        let arg = std::env::args().nth(1);
+        if arg.as_deref() == Some("--watch") {
+            model::log(&format!("Could not start: {e:#}"));
+        }
+        if matches!(
+            arg.as_deref(),
+            None | Some("--panel" | "--install-after-game")
+        ) {
             unsafe {
                 use windows_sys::Win32::UI::WindowsAndMessaging::*;
                 MessageBoxW(

@@ -1,5 +1,16 @@
 # Release notes
 
+## [2.1.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0) · Updates from inside the app, overlay repairs
+
+- Check for a newer release from **Settings** or the tray menu and install it in place. Downloads are checked against the release. Startup choice, shortcuts and profiles are kept. The previous program file is removed.
+- Wait for MW2 and the settings window to close before installing. Leave unsaved edits alone.
+- Keep the overlay and its graphs through lag spikes, match ends and map loads. Draw clean text and lines at every opacity.
+- Draw the ping graph and jitter from the delay measured for every snapshot. The scoreboard number can stay the same for minutes.
+- Hide **1% low** where Windows does not allow frame timing. Scale graphs to the range they show.
+- Restore the tray icon after Windows Explorer restarts. Look for MW2 again when the first attempt fails.
+- Update cleanly from an unpacked 1.x copy and after an interrupted cleanup. Keep untouched FOV scale values unchanged.
+- Show reserved seats in **Servers**. See the [2.1.0 release notes](rust/RELEASE.md).
+
 ## [2.0.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0) · Native Rust client for Windows x64
 
 - Split the tray watcher from the settings panel. Close the panel with **X** and quit the full app using **Exit** in the tray.

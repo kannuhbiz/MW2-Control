@@ -5,7 +5,7 @@
 This tab sits below Performance. It lists **MW2 US Dedi Mix 1–4** and **Mix FFA** from the [community homepage](https://mw2.gtafpv.com/). It is specific to MW2 (2009) Steam Multiplayer, app 10190. You can browse without starting MW2 or enabling live display changes.
 
 - **Join** opens the selected lobby in Steam. A lobby marked **Direct join** still accepts direct connections. **Quick join** prioritizes the busiest available Mix accepting searches and uses the lower Mix number to break ties. If only direct lobbies have space it can select one of those. FFA always has its own button.
-- The count shows players in the game. Someone still loading can reserve an open slot. A lobby may therefore be full even when the count appears short of capacity.
+- The count shows players in the game. Someone who is still loading already holds a seat, shown as **reserved**. A lobby can therefore be full while the count is short of capacity, for example **9 / 16, 0 open, 7 reserved**.
 - Status refreshes about every four seconds while Servers has focus. Switching away, changing tabs, minimizing or closing the window cancels polling. **Refresh** fetches the list on demand.
 - The app asks for a new reading when you click. If a match ends, the roster is incomplete, or the data is stale, wait for the next update. The app never substitutes a different server for a direct selection. Steam handles final admission and a seat can fill before the game joins.
 - If Steam fails to open, check that the desktop Steam client is installed, signed in and registered to handle Steam links. Try the [website server list](https://mw2.gtafpv.com/#list) for comparison.
@@ -27,7 +27,7 @@ The app discards the roster after validating the count. For a one-time check, `M
 
 ## Performance overlay
 
-The panel is a separate transparent, click-through window. It follows the active MW2 client area and hides when another app has focus. Use **Borderless** or **Windowed**. An exclusive fullscreen game can bypass desktop composition. In **Overlay**, turn on **FPS counter** or **Network** and choose **Save profile**. Live mode is required. The switches are saved with the active profile. Older profiles keep their existing preferences.
+The panel is a separate transparent, click-through window. It follows the active MW2 client area and hides when another app has focus. It stays up through lag spikes, match ends and map loads. Use **Borderless** or **Windowed**. An exclusive fullscreen game can bypass desktop composition. In **Overlay**, turn on **FPS counter** or **Network** and choose **Save profile**. Live mode is required. The switches are saved with the active profile. Older profiles keep their existing preferences.
 
 ![Overlay editor with example readings](overlay-editor.png)
 
@@ -36,7 +36,7 @@ Choose a corner, size (60–200%) and accent color. These layout preferences are
 | Layout control | Effect |
 | --- | --- |
 | Background opacity | Set 0–100%. **Clear** hides the background. **Restore** returns to the last nonzero value. |
-| Text & graph opacity | Set 15–100% independently. For the brightest text over gameplay, try 100% with a clear background. |
+| Text & graph opacity | Set 15–100% independently. For the brightest text over gameplay, try 100% with a clear background. A clear background adds a soft shadow behind the text. |
 | Distance from edge | Set 0–200 logical pixels from both edges of the selected corner. At the top right, increasing the value moves the panel left and down. Windows display scaling applies. |
 
 The scaled preview follows the sliders and corner selection. Use **Save profile** and return to the game to see the new placement. MW2 Control keeps the overlay within the game window. Existing v1.3.0 profiles initially use their old opacity for both layers.
@@ -44,15 +44,15 @@ The scaled preview follows the sliders and corner selection. Use **Save profile*
 | Reading | Meaning |
 | --- | --- |
 | FPS | Average rate of game frame presentations over the most recent second. On systems where Windows tracing is unavailable, the app estimates FPS from the game loop counter. |
-| 1% low | Reciprocal of the mean of the slowest 1% of frame intervals retained over the last five seconds, once at least 100 intervals are available. Requires presentation timing. |
+| 1% low | Reciprocal of the mean of the slowest 1% of frame intervals retained over the last five seconds, once at least 100 intervals are available. Requires Windows frame timing, which standard accounts often cannot use. The reading is hidden without it. |
 | Frame ms | Mean frame interval in milliseconds. The upper graph shows the recent history of this measurement. |
-| Ping | Local player's scoreboard reading in milliseconds while game snapshots are updating. Unknown, stale or placeholder values appear as a dash. |
-| Jitter | Mean absolute change between consecutive sampled scoreboard readings over up to ten seconds. Game-side smoothing can hide short spikes. |
+| Ping | Local player's scoreboard reading in milliseconds while game snapshots are updating, labeled **PING**. Until the scoreboard has a value, the measured snapshot delay is shown and labeled **LIVE**. Unknown or stale values appear as a dash. |
+| Jitter | Mean absolute change between consecutive snapshot delays over up to ten seconds. |
 
-The lower graph shows recent ping. Each plot is independently scaled. A gap means data was unavailable. No packet-loss estimate is inferred from missed updates. Both opacity sliders apply only to the overlay. MW2's host-created teammate skulls have no verified separate client-side opacity setting.
+The lower graph shows the delay the game measures for each snapshot. MW2 refreshes the scoreboard number only now and then, so the graph can move while the number stays the same. Each plot is scaled to the range it shows. A gap means data was unavailable. No packet-loss estimate is inferred from missed updates. Both opacity sliders apply only to the overlay. MW2's host-created teammate skulls have no verified separate client-side opacity setting.
 
 
-Frame timing comes from an in-memory Windows event session for the selected game process. The overlay pauses when the game loses focus. No screenshots or trace files are saved during gameplay.
+Frame timing comes from an in-memory Windows event session for the selected game process. The overlay hides when the game loses focus. No screenshots or trace files are saved during gameplay.
 
 ## HUD and ping
 
@@ -110,4 +110,6 @@ The supported `iw4mp.exe` SHA-256 is `926f8a47959f2b24420898d07f599883e0866050d4
 
 ## Updates and removal
 
-See [the 2.0 setup guide](../rust/README.md#install-and-update) for upgrade, startup and removal instructions.
+**Settings → Check for updates** asks GitHub for the newest release. **Install** downloads it, checks it against the release, replaces the installed copy and reopens the app. Your startup choice, shortcuts and profiles are kept, and the previous program file is removed. With MW2 open, the update waits until the game and the settings window are closed. Save or revert your edits first. The settings window also looks once when it opens and shows **Update** in the sidebar. **Settings → Automatic update check** turns that off. If a release cannot be installed this way, the button opens its download page.
+
+See [the setup guide](../rust/README.md#install-and-update) for startup and removal instructions.

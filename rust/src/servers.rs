@@ -223,6 +223,9 @@ pub fn diagnose() -> Result<Fleet> {
     result.context("No fresh status data from the website")
 }
 
+const SENT: &str = "Sent to Steam|Envoyé à Steam";
+const GONE: &str =
+    "Lobby unavailable. Refresh and retry.|Salon indisponible. Actualisez et réessayez.";
 #[derive(Clone, Copy, Debug)]
 pub enum Request {
     Refresh,
@@ -268,6 +271,12 @@ impl Feed {
     pub fn busy(&self) -> bool {
         self.pending.is_some()
     }
+    /// A click of the user is on its way. The four-second poll does not count.
+    pub fn acting(&self) -> bool {
+        self.pending
+            .as_ref()
+            .is_some_and(|p| !matches!(p.kind, Request::Refresh))
+    }
     pub fn stop(&mut self) {
         self.pending.take();
         self.http.take();
@@ -280,9 +289,11 @@ impl Feed {
         self.message.clear()
     }
     pub fn request(&mut self, ctx: &eframe::egui::Context, kind: Request) -> Result<()> {
-        if self.pending.is_some() {
+        if self.acting() || self.busy() && matches!(kind, Request::Refresh) {
             return Ok(());
         }
+        // A join replaces a poll that is still under way.
+        self.pending = None;
         if self.http.is_none() {
             self.http = Some(client()?)
         }
@@ -338,16 +349,23 @@ impl Feed {
                             _ => f.best(),
                         };
                         self.message = match candidate.and_then(|i| f.target(i)) {
-                            Some(uri) if game::launch(uri).is_ok() => "Sent to Steam".into(),
-                            _ => "Lobby unavailable. Refresh and retry.".into(),
+                            Some(uri) if game::launch(uri).is_ok() => SENT.into(),
+                            _ => GONE.into(),
                         }
                     }
                     self.data = Some(f)
                 }
                 _ => {
-                    self.failed = true;
-                    self.data = None;
-                    self.message.clear()
+                    // One missed poll is no outage. Old rows go stale by themselves.
+                    if self.data.as_ref().is_none_or(|d| d.age() > 30) {
+                        self.failed = true;
+                        self.data = None;
+                    }
+                    self.message = if matches!(kind, Request::Refresh) {
+                        String::new()
+                    } else {
+                        GONE.into()
+                    }
                 }
             }
         }
@@ -401,6 +419,42 @@ mod tests {
             tab.tick(&context, false);
         }
         assert!(tab.runtime.is_none());
+    }
+    #[test]
+    fn a_missed_poll_keeps_the_list_and_never_blocks_a_join() {
+        let context = eframe::egui::Context::default();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let waiting = |kind, answer: Option<Result<Fleet>>| {
+            let (send, reply) = oneshot::channel();
+            if let Some(answer) = answer {
+                send.send(answer).unwrap();
+            } else {
+                std::mem::forget(send);
+            }
+            Some(Pending {
+                task: runtime.spawn(std::future::pending()),
+                reply,
+                kind,
+            })
+        };
+        let mut tab = Feed::default();
+        tab.data = Some(crate::tests::sample_fleet());
+        tab.pending = waiting(Request::Refresh, Some(Err(anyhow::anyhow!("timeout"))));
+        tab.tick(&context, true);
+        assert!(tab.data.is_some() && !tab.failed && tab.message.is_empty());
+        tab.pending = waiting(Request::Join(0), Some(Err(anyhow::anyhow!("timeout"))));
+        assert!(tab.acting());
+        tab.tick(&context, true);
+        assert_eq!(tab.message, GONE);
+        tab.pending = waiting(Request::Refresh, None);
+        assert!(tab.busy() && !tab.acting());
+        tab.data.as_mut().unwrap().at = Instant::now() - Duration::from_secs(40);
+        tab.pending = waiting(Request::Refresh, Some(Err(anyhow::anyhow!("timeout"))));
+        tab.tick(&context, true);
+        assert!(tab.data.is_none() && tab.failed);
     }
     #[test]
     fn stale_counts_disable_quick_join() {
