@@ -177,16 +177,16 @@ fn client() -> Result<reqwest::Client> {
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_millis(7500))
-        .user_agent("MW2Control/2.0")
+        .user_agent(concat!("MW2Control/", env!("CARGO_PKG_VERSION")))
         .build()?)
 }
 async fn fetch(client: reqwest::Client) -> Result<Fleet> {
-    let start = Instant::now();
     let mut r = client
         .get(ENDPOINT)
         .header("Cache-Control", "no-cache, no-store")
         .send()
         .await?;
+    let headers_received = Instant::now();
     ensure!(
         r.status().is_success() && r.content_length().unwrap_or(0) <= LIMIT as u64,
         "Server list unavailable"
@@ -202,7 +202,9 @@ async fn fetch(client: reqwest::Client) -> Result<Fleet> {
         ensure!(b.len() + chunk.len() <= LIMIT, "Oversized response");
         b.extend_from_slice(&chunk);
     }
-    Fleet::parse(&b, now + age + start.elapsed().as_secs() / 2)
+    // A slow body can otherwise keep a join alive beyond its freshness window.
+    let delay = age + headers_received.elapsed().as_secs();
+    Fleet::parse(&b, now.checked_add(delay).context("Invalid response time")?)
 }
 pub fn diagnose() -> Result<Fleet> {
     // Exercise the real tab lifecycle. This path never queues a join.

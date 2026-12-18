@@ -379,15 +379,24 @@ pub fn known_preview(value: &str) -> bool {
 
     EARLIER.contains(&value)
 }
-pub fn reserve_install() -> Result<Option<Owned>> {
+// A previous path and fingerprint are returned only if we asked that watcher
+// to exit and observed it stop. Never start an inactive app during rollback.
+pub struct Reservation {
+    _lock: Owned,
+    pub stopped: Option<(std::path::PathBuf, String)>,
+}
+pub fn reserve_install() -> Result<Option<Reservation>> {
     acquire(CLASS, true)
 }
-fn acquire(name: &str, manual: bool) -> Result<Option<Owned>> {
+fn acquire(name: &str, manual: bool) -> Result<Option<Reservation>> {
     let lockname = wide(format!(r"Local\{name}"));
     unsafe {
         let handle = CreateMutexW(null(), 0, lockname.as_ptr());
         let duplicate = GetLastError() == ERROR_ALREADY_EXISTS;
-        let lock = Owned::new(handle)?;
+        let lock = Reservation {
+            _lock: Owned::new(handle)?,
+            stopped: None,
+        };
         if !duplicate {
             return Ok(Some(lock));
         }
@@ -467,7 +476,10 @@ fn acquire(name: &str, manual: bool) -> Result<Option<Owned>> {
             "Exit the previous Rust watcher from the tray before switching builds."
         );
         // Our open handle keeps the named lock alive after the old owner exits.
-        Ok(Some(lock))
+        Ok(Some(Reservation {
+            stopped: Some((old, other_hash)),
+            ..lock
+        }))
     }
 }
 

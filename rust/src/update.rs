@@ -25,6 +25,7 @@ const OFFLINE: &str = "Could not check GitHub. Try again later.|Vérification im
 pub const BROKEN: &str =
     "Download failed. Nothing was changed.|Échec du téléchargement. Rien n’a été modifié.";
 const REFUSED: &str = "The update did not install. Your version is unchanged.|La mise à jour a échoué. Votre version est conservée.";
+const UNCONFIRMED: &str = "Could not confirm the update. Check the installed version before retrying.|Mise à jour non confirmée. Vérifiez la version installée avant de réessayer.";
 
 pub fn folder() -> PathBuf {
     home().join("update")
@@ -81,6 +82,17 @@ impl Release {
                 .is_ok_and(|m| m.is_file() && m.len() == *size)
                 && crate::tray::fingerprint(path).is_ok_and(|h| h == *hash)
         })
+    }
+    // Keep Windows from replacing the verified file between this check and spawn.
+    fn hold_installer(&self, path: &Path) -> Result<std::fs::File> {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
+        let handle = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_READ)
+            .open(path)?;
+        ensure!(self.matches(path), "The installer changed before launch");
+        Ok(handle)
     }
     fn page(&self) -> String {
         format!("{PAGES}/v{}", self.version)
@@ -142,7 +154,15 @@ fn wait<T>(work: impl Future<Output = Result<T>>) -> Result<T> {
         .block_on(work)
 }
 fn look(http: &reqwest::Client, listing: &str, current: &Version) -> Result<Option<Release>> {
-    let body = wait(fetch(http, listing, LISTING, |_| true))?;
+    // Only the large executable download gets the extended transfer deadline.
+    let body = wait(async {
+        tokio::time::timeout(
+            Duration::from_secs(30),
+            fetch(http, listing, LISTING, |_| true),
+        )
+        .await
+        .context("Release check timed out")?
+    })?;
     let release = Release::parse(&body)?;
     Ok((release.version > *current).then_some(release))
 }
@@ -278,16 +298,34 @@ impl Updater {
     pub fn tick(&mut self, ctx: &egui::Context, edits: bool) {
         while let Some(rx) = &self.work {
             match rx.try_recv() {
-                Ok(Event::Ready(path)) => self.hand_over(path, edits),
-                Ok(event) => self.take(event),
+                Ok(Event::Ready(path)) => {
+                    self.work = None;
+                    self.hand_over(path, edits);
+                }
+                Ok(event) => {
+                    if !matches!(event, Event::Percent(_)) {
+                        self.work = None;
+                    }
+                    self.take(event);
+                }
                 Err(TryRecvError::Empty) => break,
-                Err(TryRecvError::Disconnected) => self.work = None,
+                Err(TryRecvError::Disconnected) => {
+                    self.work = None;
+                    match self.status {
+                        Status::Checking => self.status = Status::Failed(OFFLINE),
+                        Status::Downloading(..) => self.status = Status::Failed(BROKEN),
+                        _ => {}
+                    }
+                }
             }
         }
         // A waiting installer of an earlier window is gone once it has finished or given up.
-        if matches!(self.status, Status::Waiting) && self.installer.is_none() && !install::pending()
-        {
-            self.status = Status::Idle;
+        if matches!(self.status, Status::Waiting) && self.installer.is_none() {
+            if install::pending() {
+                ctx.request_repaint_after(Duration::from_secs(1));
+            } else {
+                self.status = Status::Idle;
+            }
         }
         if let Some(installer) = &mut self.installer {
             match installer.try_wait() {
@@ -301,7 +339,11 @@ impl Updater {
                         Status::Failed(REFUSED)
                     };
                 }
-                Err(_) => self.installer = None,
+                Err(e) => {
+                    log(&format!("Update status: {e}"));
+                    self.installer = None;
+                    self.status = Status::Failed(UNCONFIRMED);
+                }
             }
         }
     }
@@ -323,13 +365,18 @@ impl Updater {
         }
     }
     fn hand_over(&mut self, path: PathBuf, edits: bool) {
+        let Status::Downloading(release, _) = &self.status else {
+            return;
+        };
         if edits {
             // The verified download stays, so the next click installs at once.
-            if let Status::Downloading(release, _) = &self.status {
-                self.status = Status::Available(release.clone());
-            }
+            self.status = Status::Available(release.clone());
             return;
         }
+        let Ok(_verified) = release.hold_installer(&path) else {
+            self.status = Status::Failed(BROKEN);
+            return;
+        };
         let closed = game::closed();
         let mut setup = Command::new(path);
         setup.current_dir(home());
@@ -544,6 +591,67 @@ mod tests {
             fs::remove_file(got)?;
             fs::remove_dir(dir)?;
         }
+        Ok(())
+    }
+    #[test]
+    fn completed_check_does_not_block_a_second_check() {
+        let (tx, rx) = channel();
+        let mut u = Updater {
+            status: Status::Checking,
+            work: Some(rx),
+            installer: None,
+        };
+        tx.send(Event::Found(None)).unwrap();
+        u.tick(&egui::Context::default(), false);
+        assert!(matches!(u.status, Status::Latest) && u.work.is_none());
+        drop(tx);
+    }
+    #[test]
+    fn worker_disconnect_preserves_terminal_states_and_releases_busy_states() {
+        let ctx = egui::Context::default();
+        for status in [
+            Status::Checking,
+            Status::Downloading(sample("9.1.0", true), 30),
+            Status::Idle,
+            Status::Latest,
+        ] {
+            let checking = matches!(status, Status::Checking);
+            let active = checking || matches!(status, Status::Downloading(..));
+            let (tx, rx) = channel();
+            let mut u = Updater {
+                status,
+                work: Some(rx),
+                installer: None,
+            };
+            drop(tx);
+            u.tick(&ctx, false);
+            assert!(!u.busy() && u.work.is_none());
+            assert_eq!(matches!(u.status, Status::Failed(_)), active);
+            assert_eq!(matches!(u.status, Status::Failed(OFFLINE)), checking);
+        }
+    }
+    #[test]
+    fn handoff_rejects_changed_content_and_holds_a_good_file() -> Result<()> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("run-test")
+            .join(format!("handoff-{}.bin", std::process::id()));
+        fs::create_dir_all(path.parent().unwrap())?;
+        let release = Release {
+            version: Version::new(9, 1, 0),
+            file: Some((4, checksum(b"good"))),
+        };
+        fs::write(&path, b"good")?;
+        let hold = release.hold_installer(&path)?;
+        assert!(fs::write(&path, b"oops").is_err());
+        drop(hold);
+        fs::write(&path, b"oops")?;
+        let mut u = Updater {
+            status: Status::Downloading(release, 100),
+            ..Default::default()
+        };
+        u.hand_over(path.clone(), false);
+        assert!(matches!(u.status, Status::Failed(BROKEN)) && u.installer.is_none());
+        fs::remove_file(path)?;
         Ok(())
     }
     #[test]

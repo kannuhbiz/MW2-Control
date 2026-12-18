@@ -347,7 +347,28 @@ impl Plan {
         })
     }
 
+    #[cfg(test)]
     fn apply(&self, source: &Path, expected: &str) -> Result<()> {
+        self.apply_then(source, expected, || Ok(()))
+    }
+
+    fn can_resume(&self, stopped: Option<&(PathBuf, String)>) -> bool {
+        let Some((path, hash)) = stopped else {
+            return false;
+        };
+        path == &self.exe
+            && self.old.as_ref() == Some(hash)
+            && safe(path).unwrap_or(false)
+            && tray::fingerprint(path).is_ok_and(|actual| &actual == hash)
+            && managed(path, hash).unwrap_or(false)
+    }
+
+    fn apply_then(
+        &self,
+        source: &Path,
+        expected: &str,
+        start: impl FnOnce() -> Result<()>,
+    ) -> Result<()> {
         let old = self.old.as_deref();
         let receipt = record(&self.exe);
         let prior = if safe(&receipt)? {
@@ -395,10 +416,8 @@ impl Plan {
             }
             atomic(&receipt, format!("{VERSION} {expected}\n").as_bytes(), None)?;
             ensure!(managed(&self.exe, expected)?, "Missing receipt");
-            if let Some(value) = &self.legacy_entry {
-                tray::remove_old_startup(value)?;
-            }
-            Ok(())
+            // Keep the previous executable and startup settings through process creation.
+            start()
         })();
         if let Err(error) = result {
             if !self.was_start
@@ -425,6 +444,12 @@ impl Plan {
                 fs::remove_file(&self.exe)?;
             }
             return Err(error);
+        }
+        // Never roll back over a running program. A changed legacy entry belongs to the user.
+        if let Some(value) = &self.legacy_entry
+            && let Err(e) = tray::remove_old_startup(value)
+        {
+            crate::model::log(&format!("Update kept the previous startup entry: {e}"));
         }
         // The new version is in place. A copy that is still in use goes with the next update.
         if old.is_some() {
@@ -489,11 +514,24 @@ pub fn launch(show: bool) -> Result<()> {
             !game::legacy() && game::closed(),
             "Exit MW2 and the C# watcher before installing. Your settings will be kept."
         );
-        let Some(guard) = tray::reserve_install()? else {
+        let Some(mut guard) = tray::reserve_install()? else {
             return Ok(());
         };
-        plan.apply(&source, &hash)?;
-        drop(guard);
+        let stopped = guard.stopped.take();
+        // Moving the reservation into the callback also releases it when an earlier
+        // step fails and the callback is dropped without being called.
+        let result = plan.apply_then(&source, &hash, || {
+            drop(guard);
+            start_app(&target, show)
+        });
+        if result.is_err()
+            && plan.can_resume(stopped.as_ref())
+            && let Err(e) = start_app(&target, false)
+        {
+            crate::model::log(&format!("Could not restart the previous watcher: {e}"));
+            return result.context("Open the previous MW2 Control from Start to resume it");
+        }
+        return result;
     } else if !managed(&target, &hash).unwrap_or(false) {
         // This very program is installed but its record is missing or stale (an update that
         // was cut off). Without a fitting record the next update would be refused.
@@ -503,7 +541,11 @@ pub fn launch(show: bool) -> Result<()> {
             None,
         );
     }
-    let mut app = Command::new(&target);
+    start_app(&target, show)
+}
+
+fn start_app(target: &Path, show: bool) -> Result<()> {
+    let mut app = Command::new(target);
     app.current_dir(target.parent().unwrap());
     if !show {
         app.arg("--watch");
@@ -533,6 +575,53 @@ mod tests {
             earlier: None,
         };
         Ok((root, plan))
+    }
+    #[test]
+    fn launch_failure_restores_only_a_stopped_managed_watcher() -> Result<()> {
+        let (root, mut plan) = fixture("failed-launch")?;
+        let source = root.join("replacement.bin");
+        fs::write(&source, b"original")?;
+        let first = tray::fingerprint(&source)?;
+        plan.apply(&source, &first)?;
+        plan.was_menu = true;
+        plan.was_start = true;
+        plan.old = Some(first.clone());
+        let stopped = (plan.exe.clone(), first.clone());
+        let original_receipt = fs::read(record(&plan.exe))?;
+        fs::write(&source, b"replacement")?;
+        let next = tray::fingerprint(&source)?;
+        let err = plan
+            .apply_then(&source, &next, || {
+                assert!(managed(&plan.exe, &next)?);
+                assert_eq!(tray::fingerprint(&rollback(&plan.exe))?, first);
+                anyhow::bail!("simulated launch failure")
+            })
+            .unwrap_err();
+        assert!(err.to_string().contains("simulated launch failure"));
+        assert_eq!(fs::read(record(&plan.exe))?, original_receipt);
+        assert!(shortcut_matches(&plan.start, &plan.exe, "--watch")?);
+        assert!(shortcut_matches(&plan.menu, &plan.exe, "")?);
+        assert!(plan.can_resume(Some(&stopped)));
+        assert!(!plan.can_resume(None));
+        assert!(!plan.can_resume(Some(&(source, first))));
+        fs::write(&plan.exe, b"other")?;
+        assert!(!plan.can_resume(Some(&stopped)));
+        Ok(())
+    }
+    #[test]
+    fn failed_first_launch_removes_the_partial_install() -> Result<()> {
+        let (root, plan) = fixture("first-launch")?;
+        let source = root.join("download.bin");
+        fs::write(&source, b"new")?;
+        let hash = tray::fingerprint(&source)?;
+        assert!(
+            plan.apply_then(&source, &hash, || anyhow::bail!("launch failed"))
+                .is_err()
+        );
+        assert!(!plan.exe.exists() && !record(&plan.exe).exists());
+        assert!(!plan.start.exists() && !plan.menu.exists());
+        assert!(source.exists());
+        Ok(())
     }
     #[test]
     fn clean_install_and_upgrade_respect_the_users_setting() -> Result<()> {

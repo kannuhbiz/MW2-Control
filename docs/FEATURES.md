@@ -1,4 +1,4 @@
-# MW2 Control 2.0 feature guide
+# MW2 Control 2.1 feature guide
 
 ## Servers
 

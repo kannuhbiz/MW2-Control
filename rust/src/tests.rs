@@ -238,7 +238,14 @@ fn held_settings_refuse_the_games_reset() {
         assert!(stock.0 <= sent && sent <= stock.1 && d.valid(sent as f64));
         let bits = (stock.0.to_bits(), stock.1.to_bits());
         let target = |value: f64, want: Option<f64>, limits| {
-            hold_target(d, sent, stock, d.pack(value), want.map(|w| d.pack(w)), limits)
+            hold_target(
+                d,
+                sent,
+                stock,
+                d.pack(value),
+                want.map(|w| d.pack(w)),
+                limits,
+            )
         };
         // Stock limits let the script's value in. That is the snap after every spawn.
         assert!(game_takes(bits, sent));
@@ -278,10 +285,22 @@ fn held_settings_refuse_the_games_reset() {
         }
     }
     // The stored numbers of the verified build, as read from a running copy.
-    assert_eq!(HELD[0].2.0.to_bits().to_le_bytes(), [0x00, 0x00, 0x82, 0x42]);
-    assert_eq!(HELD[0].2.1.to_bits().to_le_bytes(), [0x00, 0x00, 0xa0, 0x42]);
-    assert_eq!(HELD[1].2.0.to_bits().to_le_bytes(), [0xcd, 0xcc, 0x4c, 0x3e]);
-    assert_eq!(HELD[1].2.1.to_bits().to_le_bytes(), [0x00, 0x00, 0x00, 0x40]);
+    assert_eq!(
+        HELD[0].2.0.to_bits().to_le_bytes(),
+        [0x00, 0x00, 0x82, 0x42]
+    );
+    assert_eq!(
+        HELD[0].2.1.to_bits().to_le_bytes(),
+        [0x00, 0x00, 0xa0, 0x42]
+    );
+    assert_eq!(
+        HELD[1].2.0.to_bits().to_le_bytes(),
+        [0xcd, 0xcc, 0x4c, 0x3e]
+    );
+    assert_eq!(
+        HELD[1].2.1.to_bits().to_le_bytes(),
+        [0x00, 0x00, 0x00, 0x40]
+    );
 }
 
 #[test]
@@ -290,7 +309,11 @@ fn a_half_done_file_replace_leaves_a_whole_file() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join(format!("run-test/mend-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
-    let (path, tmp, bak) = (dir.join("a.json"), dir.join("a.json.1.tmp"), dir.join("a.json.bak"));
+    let (path, tmp, bak) = (
+        dir.join("a.json"),
+        dir.join("a.json.1.tmp"),
+        dir.join("a.json.bak"),
+    );
     // Windows moved the old file to the backup and then could not move the new one in.
     fs::write(&tmp, b"new").unwrap();
     fs::write(&bak, b"old").unwrap();
@@ -314,6 +337,12 @@ fn a_half_done_file_replace_leaves_a_whole_file() {
     atomic(&saved, b"two", Some(&dir.join("b.json.bak"))).unwrap();
     assert_eq!(fs::read(&saved).unwrap(), b"two");
     assert_eq!(fs::read(dir.join("b.json.bak")).unwrap(), b"one");
-    assert!(fs::read_dir(&dir).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().ends_with(".tmp")));
+    assert!(
+        fs::read_dir(&dir).unwrap().all(|e| !e
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .ends_with(".tmp"))
+    );
     fs::remove_dir_all(&dir).unwrap();
 }

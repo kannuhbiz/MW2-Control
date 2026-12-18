@@ -1,12 +1,18 @@
 # Release notes
 
+## [2.1.2](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.2) · Update recovery and server browser reliability
+
+- Restore a verified previous tray app if an upgrade fails to launch.
+- Let users retry interrupted checks and downloads, bound release checks to 30 seconds, and verify the executable again at launch.
+- Account for slow lobby responses when offering a join and support Windows system proxy settings for server lists and updates.
+
 ## [2.1.1](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.1) · Field of view stays at respawn, setup repairs
 
 - Keep your FOV when you respawn. MW2 sets it back to 65 at every spawn, and earlier versions restored it up to half a second later.
 - Keep **FOV scale** the same way through joins and match ends.
 - Install again when the program file is missing but its install record is still there. Recover from an update that was cut off.
 - Keep the saved file when Windows fails half-way through replacing it.
-- Bring back an overlay hidden with the shortcut when the shortcut is set to Off. See the [2.1.1 release notes](rust/RELEASE.md).
+- Bring back an overlay hidden with the shortcut when the shortcut is set to Off. See the [2.1.1 release notes](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.1).
 
 ## [2.1.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0) · Updates from inside the app, overlay repairs
 
@@ -17,14 +23,14 @@
 - Hide **1% low** where Windows does not allow frame timing. Scale graphs to the range they show.
 - Restore the tray icon after Windows Explorer restarts. Look for MW2 again when the first attempt fails.
 - Update cleanly from an unpacked 1.x copy and after an interrupted cleanup. Keep untouched FOV scale values unchanged.
-- Show reserved seats in **Servers**. See the [2.1.0 release notes](rust/RELEASE.md).
+- Show reserved seats in **Servers**. See the [2.1.0 release notes](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0).
 
 ## [2.0.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0) · Native Rust client for Windows x64
 
 - Split the tray watcher from the settings panel. Close the panel with **X** and quit the full app using **Exit** in the tray.
 - Added a per-user installer that updates recognized builds in place. Windows startup and automatic live display settings default to on for new installations. Existing opt-outs are preserved.
 - Made all ten tabs more compact, limited Console and Activity to visible rows, and paused server refreshes when the panel loses focus.
-- Added checks for focus changes, map transitions and conflicting controllers. See the [2.0 release notes](rust/RELEASE.md).
+- Added checks for focus changes, map transitions and conflicting controllers. See the [2.0 release notes](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.0.0).
 
 ## 1.4.0 · MW2 US Dedi server browser
 

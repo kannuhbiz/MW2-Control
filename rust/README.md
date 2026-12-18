@@ -1,10 +1,12 @@
-# MW2 Control • 2.1.1
+# MW2 Control • 2.1.2
 
 MW2 Control is a Rust desktop client for the Steam edition of Modern Warfare 2 Multiplayer (2009) on Windows x64. It includes FPS and FOV profiles, a compact HUD and overlay editor, a browser for the five MW2 US Dedi lobbies, and a searchable console reference.
 
 **Before you play.** The Windows executable is unsigned. Live display changes are on by default for new profiles. Third-party tools can carry anti-cheat risk. Only Steam build 25374019 is supported for live display controls.
 
 ## Install and update
+
+The in-app updater checks public releases only. If a check or download is interrupted, you can retry in **Settings**. The server list and updater use supported Windows proxy settings and still require a valid HTTPS certificate. Some networks that replace certificates may block either feature.
 
 1. Close MW2, save any edits and exit the older C# watcher if you use it. Extract the ZIP and run `MW2Control.exe` once. No administrator rights or .NET installation are required.
 2. The first launch installs the app for the current user in `%LOCALAPPDATA%\Programs\MW2 Control`. It creates a Start menu shortcut and enables a single tray watcher at Windows sign-in. **Settings → Start with Windows** changes that preference immediately. Downloading the file alone makes no change. The optional `--install-after-game` command waits for the current MW2 process and an open settings panel to close before running a one-time update. A new game launching during that wait blocks the update. It creates no scheduled task.

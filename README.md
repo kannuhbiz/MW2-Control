@@ -1,8 +1,8 @@
-# MW2 Control 2.0 · Modern Warfare 2 (2009) FPS unlocker, FOV changer and server browser
+# MW2 Control 2.1.2 · Modern Warfare 2 (2009) FPS unlocker, FOV changer and server browser
 
-**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.1/MW2-Control-v2.1.1-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.1) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
+**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.2/MW2-Control-v2.1.2-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.2) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
-MW2 Control is a free, open-source Windows app for **Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam**. Find a US lobby, save an FPS and field-of-view profile, show numeric ping, and play in a borderless window. Version 2.0 uses a lightweight Rust tray watcher. Closing the settings window releases the interface while the watcher stays ready.
+MW2 Control is a free, open-source Windows app for **Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam**. Find a US lobby, save an FPS and field-of-view profile, show numeric ping, and play in a borderless window. The app uses a lightweight Rust tray watcher. Closing the settings window releases the interface while the watcher stays ready.
 
 > [!IMPORTANT]
 > The executable is unsigned. Windows startup and live display changes default to **on** for new installs. You can turn either off immediately in **Settings**. Live mode changes settings in the running game and can carry anti-cheat risk. Review [Valve’s VAC guidance](https://help.steampowered.com/en/faqs/view/571A-97DA-70E9-FF74) and the rules of the server you play on.
@@ -46,11 +46,11 @@ The 144, 240 and 333 presets set a frame cap. The rate your PC achieves can vary
 
 Use Windows 10 or 11 x64 and the original Steam Multiplayer client, app 10190. Live display controls are limited to Steam build 25374019. The settings panel requires OpenGL. Run Multiplayer once to generate the game config before editing saved options.
 
-To update from a recognized build, close MW2 and run the new executable. Your saved profiles and previous startup choice are retained. See [installation and removal](rust/README.md#install-and-update) for details.
+On version 2.1.0 or newer, choose **Settings → Check for updates → Install**. If MW2 is running, save your changes and close the game and the settings window when you’re ready. On older versions, close MW2 and run the new executable. Your saved profiles and previous startup choice are retained. See [installation and removal](rust/README.md#install-and-update) for details.
 
 ## Build from source
 
-The 2.0 client lives in [rust/](rust/). Use a recent Rust MSVC toolchain and the Windows SDK. Build and test from that directory.
+The client lives in [rust/](rust/). Use a recent Rust MSVC toolchain and the Windows SDK. Build and test from that directory.
 
 ```powershell
 Set-Location rust

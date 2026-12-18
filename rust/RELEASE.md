@@ -1,30 +1,22 @@
-# MW2 Control 2.1.1
+# MW2 Control 2.1.2
 
-[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.1/MW2-Control-v2.1.1-win-x64.zip) · [Installation guide](https://github.com/kannuhbiz/MW2-Control/blob/v2.1.1/rust/README.md) · [Checksums](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.1/SHA256SUMS.txt)
+[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.2/MW2-Control-v2.1.2-win-x64.zip) · [Installation guide](https://github.com/kannuhbiz/MW2-Control/blob/v2.1.2/rust/README.md) · [Checksums](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.2/SHA256SUMS.txt)
 
-**MW2 Control**, the Rust app for **Modern Warfare 2 (2009) Multiplayer on Steam**, now keeps your field of view when you respawn. With 2.1.0 installed, use **Settings → Check for updates**.
+This update improves installation recovery and the server browser for **Modern Warfare 2 (2009) Multiplayer on Steam**. Your profiles, startup preference and gameplay settings carry over from 2.1.1.
 
-## Field of view
+## What changed
 
-- Your FOV stays in place when you respawn. MW2 sets it back to 65 at every spawn. Earlier versions restored it up to half a second later, which showed as a zoom-out after each spawn.
-- **FOV scale** is kept the same way. MW2 sets it back to 1 when you join and when a match ends.
-- The app narrows the game's own limits for these two settings to your value, so the game declines its reset. Switching **Live display changes** off, or removing the setting from your profile, gives the game its limits back. Exit from the tray does not put anything back: your values and these two limits stay until you restart MW2. To restore first, switch **Live display changes** off and go back into the match until the status reads Off.
+- If Windows cannot launch the replacement app, setup rolls back the program, installation record and shortcuts. It can restart the previous tray app if setup stopped it and the restored copy passes verification.
+- Interrupted checks and downloads release the update controls so you can retry. Checking for a release has a 30-second deadline. Downloads get more time.
+- The updater checks the downloaded program's size and SHA-256 again just before starting it, including when it reuses a previously downloaded file.
+- The server browser accounts for the time it takes to receive the lobby list before offering a Steam join. The browser and updater also support Windows system proxy settings. HTTPS certificate checks remain enabled.
 
-## Repairs
+## How to update
 
-- Setup installs again when the program file is missing but its install record is still there, for example after an antivirus removed it. Before, every later run stopped with an error.
-- An update that was cut off no longer blocks the next one, and the remaining setup error says what to do.
-- A save can no longer leave you without the file when Windows fails half-way through replacing it.
-- An overlay hidden with the shortcut comes back when you set the shortcut to Off.
+**Already using 2.1.0 or 2.1.1?** Open **Settings → Check for updates → Install**. If MW2 is running, save your changes and close the game and the settings window when you're ready. The one-time installer waits for both to close.
 
-Everything else is as in [2.1.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0): updates from inside the app, the repaired overlay and the setup fixes.
+**New installation or older version?** Close MW2, extract the Windows x64 ZIP and run **MW2Control.exe** once. No administrator rights or separate .NET installation are required. Review **Settings** before playing. **Start with Windows** and **Live display changes** are on by default for new installations.
 
-## Installation
+The Windows executable is unsigned. Live display changes support Steam build 25374019 and can carry anti-cheat risk. For the external overlay, use borderless or windowed mode. To restore live values, turn off **Live display changes** and return to stable gameplay before exiting, or restart MW2.
 
-1. With 2.1.0: open **Settings → Check for updates**, then **Install**. With MW2 open, the update waits until you close the game and the settings window.
-2. With 2.0.0 or older, or for a first installation: close MW2, download and extract the **win-x64 ZIP** and run **MW2Control.exe** once. No administrator rights or .NET runtime are required. Your profiles, settings and startup choice are kept.
-3. On a first installation, open **Settings** before playing. **Start with Windows** and **Live display changes** are on by default. You can turn either off immediately.
-
-The executable is unsigned. Live display controls support Steam build 25374019. Third-party game tools can carry anti-cheat risk. For the external overlay, use borderless or windowed mode.
-
-[Report a problem](https://github.com/kannuhbiz/MW2-Control/issues/new) with your app version and what happened. Keep personal configuration files, account details and raw logs out of public reports.
+[Report a problem](https://github.com/kannuhbiz/MW2-Control/issues/new) with your app version and what happened. Keep account details, personal configuration files and raw logs out of public reports.
