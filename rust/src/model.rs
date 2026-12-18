@@ -431,6 +431,22 @@ pub fn set_enabled(enabled: bool) -> Result<()> {
     settings.enabled = enabled;
     save(&settings)
 }
+/// `ReplaceFileW` can fail with the old file already moved away (errors 1176 and 1177): nothing
+/// is left under the name, the new file is still in its temporary place and the old one may be
+/// in the backup. Puts the new file in place or, failing that, the old one back. True when the
+/// new file is in place.
+pub(crate) fn mend(path: &Path, tmp: &Path, backup: Option<&Path>) -> bool {
+    if path.try_exists().unwrap_or(true) {
+        return false;
+    }
+    if fs::rename(tmp, path).is_ok() {
+        return true;
+    }
+    if let Some(old) = backup {
+        let _ = fs::rename(old, path);
+    }
+    false
+}
 pub fn atomic(path: &Path, bytes: &[u8], backup: Option<&Path>) -> Result<()> {
     use std::os::windows::fs::MetadataExt;
     let parent = path.parent().context("Missing directory")?;
@@ -442,6 +458,7 @@ pub fn atomic(path: &Path, bytes: &[u8], backup: Option<&Path>) -> Result<()> {
             Err(e) => return Err(e.into()),
         }
     }
+    let existed = path.try_exists()?;
     let tmp = path.with_added_extension(format!("{}.tmp", std::process::id()));
     let mut f = fs::OpenOptions::new()
         .create_new(true)
@@ -455,7 +472,7 @@ pub fn atomic(path: &Path, bytes: &[u8], backup: Option<&Path>) -> Result<()> {
         let src = wide(&tmp);
         let bak = backup.map(wide);
         let ok = unsafe {
-            if path.try_exists()? {
+            if existed {
                 ReplaceFileW(
                     dst.as_ptr(),
                     src.as_ptr(),
@@ -469,11 +486,16 @@ pub fn atomic(path: &Path, bytes: &[u8], backup: Option<&Path>) -> Result<()> {
             }
         };
         if ok == 0 {
-            return Err(std::io::Error::last_os_error().into());
+            let error = std::io::Error::last_os_error();
+            if existed && mend(path, &tmp, backup) {
+                return Ok(());
+            }
+            return Err(error.into());
         }
         Ok(())
     })();
-    if result.is_err() {
+    // With the old file gone and not put back, the temporary file is the only whole copy.
+    if result.is_err() && (!existed || path.try_exists().unwrap_or(false)) {
         let _ = fs::remove_file(tmp);
     }
     result

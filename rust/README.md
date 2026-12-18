@@ -1,4 +1,4 @@
-# MW2 Control • 2.1.0
+# MW2 Control • 2.1.1
 
 MW2 Control is a Rust desktop client for the Steam edition of Modern Warfare 2 Multiplayer (2009) on Windows x64. It includes FPS and FOV profiles, a compact HUD and overlay editor, a browser for the five MW2 US Dedi lobbies, and a searchable console reference.
 
@@ -22,6 +22,7 @@ The default panel is 960 × 640. Open **Visuals** or **HUD & ping** for compact 
 
 - A Win32 tray watcher and a separate Rust settings panel share one executable. The panel is launched on demand and exits on close. With live mode disabled the watcher needs no recurring game timer.
 - Live mode uses one process snapshot per check. It waits for stable foreground play, stops changes during transitions, checks the display setting again before changing it and pauses on the known HUD fault. Selection, conflict and profile checks run locally.
+- MW2 itself sets the field of view back to 65 at every spawn, and the FOV scale back to 1 when you join and when a match ends. For these two settings the watcher also narrows the game's own limits to the profile value, so the game declines its reset and the view does not snap. Switching live mode off, or removing the setting from the profile, gives the game its limits back. Exit from the tray does not put anything back: the values and these two limits stay as they are until MW2 restarts. To restore first, switch live mode off and go back into the match until the status reads Off.
 - The update check and download run only in the settings panel, over HTTPS to GitHub and its file servers. Other redirects are refused. The watcher never uses the network.
 - The panel uses egui and OpenGL. The Servers view fetches the public status URL only while focused. Leaving the page, minimizing or switching away drops the worker and cancels a pending join. Quick Join rechecks the lobby before opening Steam. The list is read-only until you click Join.
 - The Console shows the visible portion of a 1,777-entry reference and delays search until typing pauses. Only the 29 supported controls accept edits. Key reassignment, display modes and supported config changes are reviewed before saving. Editing the game config requires a closed game. The same file and backup convention as v1 is used for those explicit changes.

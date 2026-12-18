@@ -1,5 +1,13 @@
 # Release notes
 
+## [2.1.1](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.1) · Field of view stays at respawn, setup repairs
+
+- Keep your FOV when you respawn. MW2 sets it back to 65 at every spawn, and earlier versions restored it up to half a second later.
+- Keep **FOV scale** the same way through joins and match ends.
+- Install again when the program file is missing but its install record is still there. Recover from an update that was cut off.
+- Keep the saved file when Windows fails half-way through replacing it.
+- Bring back an overlay hidden with the shortcut when the shortcut is set to Off. See the [2.1.1 release notes](rust/RELEASE.md).
+
 ## [2.1.0](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0) · Updates from inside the app, overlay repairs
 
 - Check for a newer release from **Settings** or the tray menu and install it in place. Downloads are checked against the release. Startup choice, shortcuts and profiles are kept. The previous program file is removed.

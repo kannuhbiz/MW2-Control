@@ -226,3 +226,94 @@ fn config_safe_roundtrip() -> anyhow::Result<()> {
     assert!(cfg.commit(false, || true).is_err());
     Ok(())
 }
+/// The game's own rule: a number outside a setting's limits is refused and the old one stays.
+fn game_takes(limits: (u32, u32), value: f32) -> bool {
+    f32::from_bits(limits.0) <= value && value <= f32::from_bits(limits.1)
+}
+#[test]
+fn held_settings_refuse_the_games_reset() {
+    for (key, sent, stock) in HELD {
+        let d = DISPLAY.iter().find(|d| d.key == key).unwrap();
+        assert!(d.kind == Kind::Float && d.native());
+        assert!(stock.0 <= sent && sent <= stock.1 && d.valid(sent as f64));
+        let bits = (stock.0.to_bits(), stock.1.to_bits());
+        let target = |value: f64, want: Option<f64>, limits| {
+            hold_target(d, sent, stock, d.pack(value), want.map(|w| d.pack(w)), limits)
+        };
+        // Stock limits let the script's value in. That is the snap after every spawn.
+        assert!(game_takes(bits, sent));
+        for goal in [d.lo, (d.lo + d.hi) / 2., d.hi] {
+            let g = d.pack(goal);
+            if g == sent.to_bits() {
+                assert_eq!(target(goal, Some(goal), bits), Some(bits));
+                continue;
+            }
+            // Not before the value itself is in place.
+            assert_eq!(target(sent as f64, Some(goal), bits), None);
+            let held = target(goal, Some(goal), bits).unwrap();
+            assert_eq!(held, (g, g));
+            assert!(!game_takes(held, sent) && game_takes(held, goal as f32));
+            // Already narrowed: nothing changes. A new choice moves the limits along.
+            assert_eq!(target(goal, Some(goal), held), Some(held));
+            let other = if goal == d.hi { d.lo + 0.25 } else { d.hi };
+            let o = d.pack(other);
+            assert_eq!(target(other, Some(other), held), Some((o, o)));
+            // Switched off, removed from the profile or left by an earlier run: stock again.
+            assert_eq!(target(goal, None, held), Some(bits));
+            assert_eq!(target(sent as f64, None, held), Some(bits));
+            assert_eq!(target(goal, Some(sent as f64), held), Some(bits));
+        }
+        assert_eq!(target(sent as f64, None, bits), Some(bits));
+        // Limits this build does not register, or numbers the app never writes: hands off.
+        let wide = (d.hi * 2.0) as f32;
+        for odd in [
+            (bits.0, wide.to_bits()),
+            (0, 0),
+            (wide.to_bits(), wide.to_bits()),
+            (f32::NAN.to_bits(), f32::NAN.to_bits()),
+            (bits.1, bits.0),
+        ] {
+            assert_eq!(target(d.hi, Some(d.hi), odd), None);
+            assert_eq!(target(d.hi, None, odd), None);
+        }
+    }
+    // The stored numbers of the verified build, as read from a running copy.
+    assert_eq!(HELD[0].2.0.to_bits().to_le_bytes(), [0x00, 0x00, 0x82, 0x42]);
+    assert_eq!(HELD[0].2.1.to_bits().to_le_bytes(), [0x00, 0x00, 0xa0, 0x42]);
+    assert_eq!(HELD[1].2.0.to_bits().to_le_bytes(), [0xcd, 0xcc, 0x4c, 0x3e]);
+    assert_eq!(HELD[1].2.1.to_bits().to_le_bytes(), [0x00, 0x00, 0x00, 0x40]);
+}
+
+#[test]
+fn a_half_done_file_replace_leaves_a_whole_file() {
+    use std::fs;
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("run-test/mend-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let (path, tmp, bak) = (dir.join("a.json"), dir.join("a.json.1.tmp"), dir.join("a.json.bak"));
+    // Windows moved the old file to the backup and then could not move the new one in.
+    fs::write(&tmp, b"new").unwrap();
+    fs::write(&bak, b"old").unwrap();
+    assert!(mend(&path, &tmp, Some(&bak)));
+    assert_eq!(fs::read(&path).unwrap(), b"new");
+    assert_eq!(fs::read(&bak).unwrap(), b"old");
+    assert!(!tmp.exists());
+    // A name that still has its file is left alone.
+    fs::write(&tmp, b"newer").unwrap();
+    assert!(!mend(&path, &tmp, Some(&bak)));
+    assert_eq!(fs::read(&path).unwrap(), b"new");
+    assert!(tmp.exists());
+    // With the new file lost as well, the old one comes back.
+    fs::remove_file(&path).unwrap();
+    fs::remove_file(&tmp).unwrap();
+    assert!(!mend(&path, &tmp, Some(&bak)));
+    assert_eq!(fs::read(&path).unwrap(), b"old");
+    // And the ordinary paths of a save still hold: new file, replace with a backup.
+    let saved = dir.join("b.json");
+    atomic(&saved, b"one", None).unwrap();
+    atomic(&saved, b"two", Some(&dir.join("b.json.bak"))).unwrap();
+    assert_eq!(fs::read(&saved).unwrap(), b"two");
+    assert_eq!(fs::read(dir.join("b.json.bak")).unwrap(), b"one");
+    assert!(fs::read_dir(&dir).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().ends_with(".tmp")));
+    fs::remove_dir_all(&dir).unwrap();
+}

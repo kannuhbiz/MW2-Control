@@ -213,7 +213,7 @@ fn managed(path: &Path, hash: &str) -> Result<bool> {
     );
     ensure!(
         hash == expected,
-        "Installed executable differs from its receipt"
+        "The installed program does not match its install record. Delete the folder \"MW2 Control\" in %LOCALAPPDATA%\\Programs and run this file again. Your settings are kept."
     );
     Ok(true)
 }
@@ -296,14 +296,14 @@ impl Plan {
         } else {
             None
         };
+        // A record without the program (removed by hand or by an antivirus) is a fresh
+        // install into our own folder: nothing is replaced.
         let has_receipt = safe(&record(&exe))?;
         if let Some(hash) = &old {
             ensure!(
-                managed(&exe, hash)? || OLD.contains(&hash.as_str()) || tray::known_preview(hash),
+                OLD.contains(&hash.as_str()) || tray::known_preview(hash) || managed(&exe, hash)?,
                 "Unknown application in the install folder. It was left untouched."
             );
-        } else {
-            ensure!(!has_receipt, "Missing executable in a managed install");
         }
         let menu = known(&FOLDERID_Programs)?.join(LINK);
         let start = known(&FOLDERID_Startup)?.join(LINK);
@@ -494,6 +494,14 @@ pub fn launch(show: bool) -> Result<()> {
         };
         plan.apply(&source, &hash)?;
         drop(guard);
+    } else if !managed(&target, &hash).unwrap_or(false) {
+        // This very program is installed but its record is missing or stale (an update that
+        // was cut off). Without a fitting record the next update would be refused.
+        let _ = atomic(
+            &record(&target),
+            format!("{VERSION} {hash}\n").as_bytes(),
+            None,
+        );
     }
     let mut app = Command::new(&target);
     app.current_dir(target.parent().unwrap());
@@ -555,6 +563,17 @@ mod tests {
         assert!(!plan.exe.with_added_extension("install-rollback").exists());
         fs::write(record(&plan.exe), format!("99.1.0 {next}"))?;
         assert!(managed(&plan.exe, &next).is_err());
+        // The program was removed by hand or by an antivirus and its record stayed: the next
+        // run installs again and keeps the choice about starting with Windows.
+        fs::write(record(&plan.exe), format!("{VERSION} {next}\n"))?;
+        fs::remove_file(&plan.exe)?;
+        plan.old = None;
+        plan.apply(&source, &next)?;
+        assert!(managed(&plan.exe, &next)? && !plan.start.exists());
+        // A record that does not fit says what to do about it.
+        fs::write(record(&plan.exe), format!("{VERSION} other\n"))?;
+        let error = managed(&plan.exe, &next).unwrap_err().to_string();
+        assert!(error.contains("Delete the folder") && error.contains("settings are kept"));
         Ok(())
     }
     #[test]

@@ -391,6 +391,10 @@ impl Runner {
             return false;
         };
         self.shortcut(owner, o.shortcut);
+        // Without a shortcut nothing could bring a hidden overlay back.
+        if o.shortcut == 0 {
+            self.hidden = false;
+        }
         if self.hidden {
             return false;
         }

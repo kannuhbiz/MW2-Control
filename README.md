@@ -1,6 +1,6 @@
 # MW2 Control 2.0 · Modern Warfare 2 (2009) FPS unlocker, FOV changer and server browser
 
-**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.0/MW2-Control-v2.1.0-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.0) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
+**[Download for Windows x64](https://github.com/kannuhbiz/MW2-Control/releases/download/v2.1.1/MW2-Control-v2.1.1-win-x64.zip)** · [Release notes and checksums](https://github.com/kannuhbiz/MW2-Control/releases/tag/v2.1.1) · [Feature guide](docs/FEATURES.md) · [Report a bug](https://github.com/kannuhbiz/MW2-Control/issues/new)
 
 MW2 Control is a free, open-source Windows app for **Call of Duty® Modern Warfare® 2 (2009) Multiplayer on Steam**. Find a US lobby, save an FPS and field-of-view profile, show numeric ping, and play in a borderless window. Version 2.0 uses a lightweight Rust tray watcher. Closing the settings window releases the interface while the watcher stays ready.
 

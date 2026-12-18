@@ -446,6 +446,39 @@ impl Guard {
         false
     }
 }
+/// Settings the game's own script puts back: `cg_fov` to 65 at every spawn, `cg_fovScale` to 1
+/// on connect and at match end. Each with the value the script sends and the limits this build
+/// registers. The game refuses a value outside a setting's limits and keeps the old one, so
+/// limits narrowed to the chosen value hold it between two looks of the watcher.
+pub const HELD: [(&str, f32, (f32, f32)); 2] = [
+    ("cg_fov", 65.0, (65.0, 80.0)),
+    ("cg_fovScale", 1.0, (0.2, 2.0)),
+];
+/// From a setting's value to its limits in the game's record.
+const LIMITS: usize = 0x30;
+/// The limits a held setting should have now, or `None` to leave them alone. `value` is what the
+/// game holds, `want` what the profile asks for, `sent` what the game's script sends.
+pub fn hold_target(
+    f: &Field,
+    sent: f32,
+    stock: (f32, f32),
+    value: u32,
+    want: Option<u32>,
+    limits: (u32, u32),
+) -> Option<(u32, u32)> {
+    let stock = (stock.0.to_bits(), stock.1.to_bits());
+    // Only this app writes two equal, valid numbers. Anything else is not the build we know.
+    let ours = limits.0 == limits.1 && f.valid(f.unpack(limits.0));
+    if limits != stock && !ours {
+        return None;
+    }
+    match want.filter(|g| *g != sent.to_bits()) {
+        Some(g) if value == g => Some((g, g)),
+        // Its value is not in place yet.
+        Some(_) => None,
+        None => Some(stock),
+    }
+}
 fn u32at(b: &[u8], n: usize) -> u32 {
     u32::from_le_bytes(b[n..n + 4].try_into().unwrap())
 }
@@ -461,6 +494,8 @@ pub struct Session {
     guard: Guard,
     bindings: [usize; 29],
     owned: [Option<(u32, u32)>; 29],
+    /// Held settings whose limits in the game are the narrow ones this app wrote.
+    narrowed: [bool; HELD.len()],
     start: Instant,
 }
 impl Session {
@@ -511,6 +546,7 @@ impl Session {
                 guard: Guard::default(),
                 bindings: [0; 29],
                 owned: [None; 29],
+                narrowed: [false; HELD.len()],
                 start: Instant::now(),
             })
         }
@@ -666,6 +702,68 @@ impl Session {
         };
         ok != 0 && n == width
     }
+    fn limits(&mut self, i: usize) -> Option<(u32, u32)> {
+        self.field(i)?;
+        let b = self.bytes::<8>(self.bindings[i] + LIMITS)?;
+        Some((u32at(&b, 0), u32at(&b, 4)))
+    }
+    // The same boundary as `change`, for the limits of a held setting.
+    fn limit(&mut self, i: usize, expected: (u32, u32), goal: (u32, u32)) -> bool {
+        if !HELD.iter().any(|h| h.0 == DISPLAY[i].key)
+            || self.limits(i) != Some(expected)
+            || legacy()
+        {
+            return false;
+        }
+        if !self.guard.permit(self.sample(), self.time()) || !self.alive() {
+            return false;
+        }
+        let mut bytes = [0; 8];
+        bytes[..4].copy_from_slice(&goal.0.to_le_bytes());
+        bytes[4..].copy_from_slice(&goal.1.to_le_bytes());
+        let mut n = 0;
+        let ok = unsafe {
+            WriteProcessMemory(
+                self.process.0,
+                (self.base + self.bindings[i] + LIMITS) as *mut _,
+                bytes.as_ptr().cast(),
+                8,
+                &mut n,
+            )
+        };
+        ok != 0 && n == 8
+    }
+    /// Narrows the limits of the held settings to the profile's values, or gives the game its
+    /// own limits back. False while a change is still owed.
+    fn hold(&mut self, profile: Option<&Profile>) -> bool {
+        let mut done = true;
+        for (k, (key, sent, stock)) in HELD.into_iter().enumerate() {
+            let Some(i) = DISPLAY.iter().position(|d| d.key == key) else {
+                continue;
+            };
+            let d = &DISPLAY[i];
+            let want = profile.and_then(|p| p.get(key)).map(|v| d.pack(v));
+            let (Some(value), Some(limits)) = (self.field(i), self.limits(i)) else {
+                done &= !self.narrowed[k];
+                continue;
+            };
+            let mut now = limits;
+            if let Some(goal) = hold_target(d, sent, stock, value, want, limits)
+                && goal != limits
+            {
+                if self.limit(i, limits, goal) && self.limits(i) == Some(goal) {
+                    now = goal
+                } else {
+                    done = false
+                }
+            }
+            self.narrowed[k] = now.0 == now.1 && d.valid(d.unpack(now.0));
+        }
+        done
+    }
+    fn owes(&self) -> bool {
+        self.owned.iter().any(Option::is_some) || self.narrowed.contains(&true)
+    }
     fn update(&mut self, profile: Option<&Profile>) -> Phase {
         if let Some(reason) = self.guard.observe(self.sample(), self.time()) {
             return reason;
@@ -743,6 +841,13 @@ impl Session {
                     self.owned[i] = None
                 }
             }
+        }
+        // After the values: a setting is only held once its value is in place.
+        if !self.hold(profile) {
+            if !self.guard.ready {
+                return Phase::Loading;
+            }
+            partial = true
         }
         if partial {
             Phase::Partial
@@ -862,7 +967,7 @@ impl Watcher {
             self.retry = None
         }
         let g = self.session.as_mut().unwrap();
-        if !on && !g.owned.iter().any(Option::is_some) {
+        if !on && !g.owes() {
             self.session = None;
             return Phase::Off;
         }
@@ -888,7 +993,7 @@ impl Watcher {
     pub fn finish(&mut self) {
         if let Some(mut g) = self.session.take()
             && g.alive()
-            && g.owned.iter().any(Option::is_some)
+            && g.owes()
             && scan().is_ok_and(|s| s.count == 1 && s.pid == g.pid && !s.conflict)
             && !legacy()
         {
